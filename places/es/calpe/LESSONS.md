@@ -6,4 +6,8 @@
 - **Seagrass looks green too.** The satellite put 125 trees in the shallow bay east of the rock. `dry: true` in `greenery` keeps trees off everything WorldCover calls water.
 - **`lookUp` in `view` counts for every landmark, not only the opening view.** At 110 it framed the Peñón well, and showed only sea above La Muralla Roja.
 - **Las Salinas is open water, though the map calls it a marsh.** The builder doesn't draw marshes, so the lagoon was dry sand. The city's file reads its outline and calls it water, as the Sentinel-2 picture of April 19, 2026, shows it. In a dry summer it can shrink.
-- **What is still simple:** La Muralla Roja has its outline and its reds, but its heights are estimated from its floors, and its blue courtyards and stairs are missing. The church and Xanadú still have their plain blocks.
+- **What is still simple:** La Muralla Roja has its outline and its reds, but its heights are estimated from its floors, and its blue courtyards and stairs are missing. Xanadú still has its plain block.
+- **Stairs can follow the map's ground.** `site/scripts/art/calpe-stairs.mjs` starts a new step wherever the ground has climbed 17 cm, 24 cm above it, from wall to wall. `floors` in `scene.json` lets people walk up. Another hill town only needs its own lines in `STAIRS`.
+- **The map often leaves out what a walking street is paved with.** The town's own report says natural stone, so `surfaces` in `es-calpe.mjs` names it by way id.
+- **A paved square on a slope let the ground show through,** because it was a few large flat triangles. `engine/explore/drape.ts` now cuts them small on a slope.
+- **What is estimated in the old town:** the heights of the church, where its belfry stands exactly, the parish house, the number of steps, and how the pots are spread.

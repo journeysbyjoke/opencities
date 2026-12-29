@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { drape } from "./drape.ts";
 import { pairs } from "../facades.ts";
 import type { Ground } from "../hills.ts";
 import { inPit, type Pit } from "../pit.ts";
@@ -336,15 +337,16 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
       for (const [n, flat] of paths.plazas.entries()) {
         const ring = pairs(flat);
         if (!ring.some((v) => Math.hypot(v.x - cx, v.y + cz) < REACH)) continue;
-        const triangles = THREE.ShapeUtils.triangulateShape(ring, []), before = fill.position.length / 3;
+        const before = fill.position.length / 3;
         // Rows run along the longest side of a square. A cut to a lawn inside it runs both ways, so it isn't a side.
         let from = ring[0], side = new THREE.Vector2(1, 0), longest = 0;
         if (rows) ring.forEach((a, i) => {
           const b = ring[(i + 1) % ring.length], long = a.distanceToSquared(b);
           if (long > longest && !ring.some((c, j) => c.equals(b) && ring[(j + 1) % ring.length].equals(a))) { longest = long; from = a; side = b.clone().sub(a).normalize(); }
         });
-        for (const { x, y } of ring) {
-          fill.position.push(x, ground(x, -y) + 0.03, -y);
+        const { corners, triangles } = drape(ring, THREE.ShapeUtils.triangulateShape(ring, []), (x, y) => ground(x, -y));
+        for (const { x, y } of corners) {
+          fill.position.push(x, ground(x, -y) + (corners === ring ? 0.03 : 0.06), -y);
           if (rows) fill.road.push((y - from.y) * side.x - (x - from.x) * side.y, (x - from.x) * side.x + (y - from.y) * side.y, 0, n < rows[1] ? 0 : 1);
           else fill.road.push(y,x,0,0);
           fill.lie.push(...lieOf(ground, x, -y));
