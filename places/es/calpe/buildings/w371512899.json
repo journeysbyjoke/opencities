@@ -1,0 +1,145 @@
+{
+  "id": "w371512899",
+  "name": "La Muralla Roja",
+  "by": "journeysbyjoke",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/371512899",
+    "https://www.archdaily.com/332438/ad-classics-la-muralla-roja-ricardo-bofill"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the red tones and the service towers where the crosses meet follow ArchDaily's description. The heights are estimated from the number of floors on OpenStreetMap. Where each tower stands is an estimate, and the small courtyards are left out.",
+  "sections": [
+    {
+      "outline": [
+        [
+          38.639486,
+          0.040821
+        ],
+        [
+          38.639443,
+          0.040799
+        ],
+        [
+          38.639429,
+          0.040844
+        ],
+        [
+          38.639393,
+          0.04083
+        ],
+        [
+          38.63938,
+          0.04087
+        ],
+        [
+          38.639351,
+          0.040856
+        ],
+        [
+          38.639337,
+          0.040897
+        ],
+        [
+          38.639301,
+          0.040887
+        ],
+        [
+          38.639286,
+          0.040931
+        ],
+        [
+          38.639324,
+          0.040951
+        ],
+        [
+          38.63931,
+          0.040994
+        ],
+        [
+          38.639346,
+          0.041013
+        ],
+        [
+          38.63936,
+          0.040972
+        ],
+        [
+          38.639394,
+          0.04099
+        ],
+        [
+          38.639412,
+          0.040939
+        ],
+        [
+          38.63948,
+          0.040978
+        ],
+        [
+          38.639511,
+          0.040885
+        ],
+        [
+          38.639473,
+          0.040864
+        ]
+      ],
+      "top": 14.5,
+      "wall": "#c4695a",
+      "windows": "separate",
+      "roof": "flat",
+      "roofColor": "#c98d7b"
+    },
+    {
+      "outline": [
+        [
+          38.639423,
+          0.040847
+        ],
+        [
+          38.639423,
+          0.040907
+        ],
+        [
+          38.63947,
+          0.040907
+        ],
+        [
+          38.63947,
+          0.040847
+        ]
+      ],
+      "base": 14.5,
+      "top": 17.6,
+      "wall": "#b5523f",
+      "windows": "none",
+      "roof": "flat",
+      "roofColor": "#c98d7b"
+    },
+    {
+      "outline": [
+        [
+          38.639324,
+          0.040893
+        ],
+        [
+          38.639324,
+          0.040953
+        ],
+        [
+          38.639371,
+          0.040953
+        ],
+        [
+          38.639371,
+          0.040893
+        ]
+      ],
+      "base": 14.5,
+      "top": 17.6,
+      "wall": "#a5463a",
+      "windows": "none",
+      "roof": "flat",
+      "roofColor": "#c98d7b"
+    }
+  ]
+}

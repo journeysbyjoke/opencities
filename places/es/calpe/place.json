@@ -1,0 +1,164 @@
+{
+  "id": "es/calpe",
+  "name": "Calpe",
+  "region": "Valencian Community",
+  "country": "Spain",
+  "names": {
+    "zh": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    },
+    "es": {
+      "name": "Calpe",
+      "region": "Comunidad Valenciana"
+    },
+    "fr": {
+      "name": "Calp",
+      "region": "Communauté Valencienne"
+    },
+    "ja": {
+      "name": "Calp",
+      "region": "バレンシア州"
+    },
+    "de": {
+      "name": "Calp",
+      "region": "Valencianische Gemeinschaft"
+    },
+    "pt": {
+      "name": "Calp",
+      "region": "Comunidade Valenciana"
+    },
+    "it": {
+      "name": "Calp",
+      "region": "Comunità Valenzana"
+    },
+    "ko": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    },
+    "hi": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    },
+    "pl": {
+      "name": "Calp",
+      "region": "Wspólnota Walencka"
+    },
+    "ru": {
+      "name": "Кальпе",
+      "region": "Валенсия"
+    },
+    "he": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    },
+    "fi": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    },
+    "ar": {
+      "name": "Calp",
+      "region": "منطقة بلنسية"
+    },
+    "id": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    },
+    "tr": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    },
+    "vi": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    },
+    "ne": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    },
+    "th": {
+      "name": "Calp",
+      "region": "Comunitat Valenciana"
+    }
+  },
+  "kind": "city",
+  "center": [
+    38.641,
+    0.058
+  ],
+  "reach": 3000,
+  "population": 27440,
+  "populationSource": "https://www.openstreetmap.org/relation/344437",
+  "qualifies": "Calpe has about 27,440 people.",
+  "osm": "relation/344437",
+  "wikidata": "Q671272",
+  "style": "calpe",
+  "maintainers": [
+    "journeysbyjoke"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 5967,
+    "drawn": 5967,
+    "recorded": 7,
+    "floors": 5547,
+    "guessed": 413,
+    "sections": 1049,
+    "bridges": 5,
+    "trees": 46998,
+    "mappedTrees": 661,
+    "canopy": 47858
+  },
+  "relief": 240,
+  "built": "2026-12-29",
+  "added": "2026-12-29",
+  "view": {
+    "at": [
+      38.6375,
+      0.0705
+    ],
+    "facing": 122,
+    "distance": 1650,
+    "rise": 0.14,
+    "lookUp": 110
+  },
+  "landmarks": [
+    {"id":"r2172136","name":"Peñón de Ifach","wikidata":"Q657937","shape":[{"ends":[[38.63523,0.07339],[38.63433,0.07523]],"width":200,"low":60,"high":326},{"ends":[[38.63433,0.07523],[38.63325,0.07775]],"width":200,"low":60,"high":215},{"ends":[[38.63325,0.07775],[38.6319,0.08051]],"width":220,"low":40,"high":215},{"ends":[[38.63596,0.0719],[38.63487,0.07316]],"width":110,"low":20,"high":150}],"names":{"es":"Penyal d'Ifac","fr":"Peñón de Ifach","ja":"ペニャル・ディファク自然公園","de":"Penyal d’Ifac","it":"Peñón de Ifach","pl":"Parque Natural del Peñón de Ifach"}},
+    {"id":"r15487966","name":"La Muralla Roja","also":["w371512899","w371512900"],"wikidata":"Q6032825","names":{"es":"Muralla Roja","fr":"Muralla Roja","ja":"ラ・ムライヤロハ","th":"ลามูรายาโรฆา"}},
+    {"id":"w43076294","name":"Baños de la Reina","wikidata":"Q42652325","shape":[{"ends":[[38.64093,0.0601],[38.64093,0.0614]],"width":45,"low":0,"high":5}],"names":{"es":"Baños de la Reina","fr":"Baños de la Reina"}},
+    {"id":"w371564413","name":"Nuestra Señora de las Nieves","wikidata":"Q57472115","names":{"es":"Iglesia de Nuestra Señora de las Nieves"}},
+    {"id":"r10037488","name":"Las Salinas","shape":[{"ends":[[38.6428,0.0657],[38.6458,0.0665]],"width":300,"low":0,"high":4}]}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Instituto Geográfico Nacional, PNOA-LiDAR, CC BY 4.0 scne.es, through Mapterhorn",
+      "license": "CC BY 4.0",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/",
+      "used": "Ground heights on land"
+    },
+    {
+      "name": "ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://esa-worldcover.org/en/data-access",
+      "used": "Woods that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021 and 2026) processed by ESA WorldCover consortium",
+      "license": "CC BY 4.0",
+      "url": "https://esa-worldcover.org/en/data-access",
+      "used": "Gardens, farmland and wild trees that the map doesn't have"
+    }
+  ]
+}

@@ -133,6 +133,9 @@ export const trueFloorsIn = (center) => cityAt(center)?.trueFloors ?? {};
 /** Whether a building without a height is compared only with its own kind, as `towers` in `LOCAL` does for a whole country. */
 export const comparesKinds = (center) => Boolean(cityAt(center)?.towers);
 
+/** Whether trees also keep clear of the edges of rock walls. On a height every 10 m, a tree on the brink of a tall cliff would throw its shadow far up into the sky. */
+export const clearsWalls = (center) => Boolean(cityAt(center)?.clearWalls);
+
 /** The satellite picture that shows how green a city without open aerial photos is, or undefined. */
 export const greeneryIn = (center) => cityAt(center)?.greenery;
 
