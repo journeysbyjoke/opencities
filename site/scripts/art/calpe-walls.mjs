@@ -49,11 +49,13 @@ const rubble = (s, long, low, high, at, free = () => true) => {
 
 // ---------------------------------------------------------------- the wall with its arch
 /** From the church to the tower, seen from outside the town, where the tower is on the left. */
-const EAST = P(5.6, 34.4), WEST = P(-3.9, 42.1), THICK = 1.1, wall = shape(), W = tools(wall), out = W.face(EAST, WEST), MID = 5.2, HALF = 1.9, SPRING = 4.1;
+const EAST = P(5.6, 34.4), WEST = P(-3.9, 42.1), THICK = 1.1, out = tools(shape()).face(EAST, WEST), MID = 5.2, HALF = 1.9, SPRING = 4.1;
 const foot = min(...[-1, 0, 1].map((k) => ground(out.spot(MID + k)))), LOW = foot - 1.6;
-{
+/** `near` adds the uneven stones, which people only see up close. */
+const drawWall = (near) => {
+  const wall = shape();
   /** The top is worn, so it goes up and down a little. */
-  const worn = (u) => foot + 7.1 + 0.09 * sin(u * 0.9) + 0.05 * sin(u * 2.3 + 1), arch = (u) => (Math.abs(u - MID) < HALF ? foot + SPRING + Math.sqrt(HALF ** 2 - (u - MID) ** 2) : LOW);
+  const worn = (u) => foot + 7.1 + 0.09 * sin(u * 0.9) + 0.05 * sin(u * 2.3 + 1);
   const bend = Array.from({ length: 17 }, (_, i) => MID - HALF * cos((i / 16) * PI)), marks = [...new Set([0, 0.6, 1.2, 1.8, 2.4, 2.9, ...bend, 7.6, 8.2, 8.8, 9.4, 10, 10.6, 11.2, out.l].filter((u) => u <= out.l))].sort((a, b) => a - b);
   const D = THICK / 2, inside = (u) => u > MID - HALF - 1e-6 && u < MID + HALF + 1e-6;
   for (let i = 0; i + 1 < marks.length; i++) {
@@ -67,19 +69,20 @@ const foot = min(...[-1, 0, 1].map((k) => ground(out.spot(MID + k)))), LOW = foo
   // The sides of the opening and the ends of the wall.
   for (const [u, dir, m] of [[MID - HALF, 1, EDGE], [MID + HALF, -1, EDGE], [0, -1, STONE], [out.l, 1, STONE]]) { const h = m === EDGE ? foot + SPRING : worn(u), q = [out.at(u, LOW, D), out.at(u, LOW, -D), out.at(u, h, -D), out.at(u, h, D)]; wall.quad(m, ...(dir > 0 ? q : q.reverse())); }
   const clear = (u, z) => { const w = Math.abs(u - MID); return z < worn(u) - 0.03 && !(w < HALF + 0.58 && (z < foot + SPRING || hypot(w, z - foot - SPRING) < HALF + 0.54)); };
-  rubble(wall, out.l, foot - 1, foot + 7.25, (u, z) => out.at(u, z, D + 0.06), clear);
-  rubble(wall, out.l, foot - 1, foot + 7.25, (u, z) => out.at(out.l - u, z, -D - 0.06), (u, z) => clear(out.l - u, z));
+  if (near) rubble(wall, out.l, foot - 1, foot + 7.25, (u, z) => out.at(u, z, D + 0.06), clear);
+  if (near) rubble(wall, out.l, foot - 1, foot + 7.25, (u, z) => out.at(out.l - u, z, -D - 0.06), (u, z) => clear(out.l - u, z));
   // Larger stones around the opening, on both sides of the wall.
   for (const side of [1, -1]) {
     const d = side * (D + 0.07), lay = (...q) => wall.quad(EDGE, ...(side > 0 ? q : q.reverse()));
     for (let k = 0; k < 9; k++) for (const e of [-1, 1]) { const w = k % 2 ? 0.34 : 0.55, a = e < 0 ? MID - HALF - w : MID + HALF, b = a + w, z0 = foot - 0.2 + k * 0.48, z1 = min(z0 + 0.44, foot + SPRING); lay(out.at(a, z0, d), out.at(b, z0, d), out.at(b, z1, d), out.at(a, z1, d)); }
     for (let k = 0; k < 17; k++) { const a = ((k + 0.06) / 17) * PI, b = ((k + 0.94) / 17) * PI, r = HALF + (k % 2 ? 0.4 : 0.5), at = (t, q) => out.at(MID + q * cos(t), foot + SPRING + q * sin(t), d); lay(at(a, HALF), at(a, r), at(b, r), at(b, HALF)); }
   }
-}
+  return wall;
+};
 
 // ---------------------------------------------------------------- the round tower and the house beside it
-const tower = shape(), T = tools(tower);
-{
+const drawTower = (near) => {
+  const tower = shape(), T = tools(tower);
   const C = P(7.1, 33.3), R = 2.35, g = min(...Array.from({ length: 8 }, (_, i) => ground([C[0] + R * cos((i / 4) * PI), C[1] + R * sin((i / 4) * PI)]))), up = foot + 7.9, ring = (r, z, n = 32) => Array.from({ length: n }, (_, i) => [C[0] + r * cos((i / n) * 2 * PI), z, -(C[1] + r * sin((i / n) * 2 * PI))]);
   // A cone for a foot, a thin rounded band, and the cylinder above it with a low parapet.
   const band = g + (up - g) * 0.45;
@@ -89,7 +92,7 @@ const tower = shape(), T = tools(tower);
   tower.skin(CAP, [ring(R, up), ring(R - 0.45, up)], { cap: false }); tower.skin(STONE, [ring(R - 0.45, up), ring(R - 0.45, up - 0.8)], { cap: false }); tower.skin(ROOF, [ring(R - 0.45, up - 0.8), ring(0.02, up - 0.79)]);
 
   const wide = (z) => (z < g ? R + 0.65 : z < band ? R + 0.65 * (1 - (z - g) / (band - g)) : R) + 0.07, round = 2 * PI * R;
-  rubble(tower, round, g - 0.3, up - 0.05, (u, z) => { const a = u / R; return [C[0] + wide(z) * cos(a), z, -(C[1] + wide(z) * sin(a))]; }, (u, z) => z < band - 0.02 || z > band + 0.24);
+  if (near) rubble(tower, round, g - 0.3, up - 0.05, (u, z) => { const a = u / R; return [C[0] + wide(z) * cos(a), z, -(C[1] + wide(z) * sin(a))]; }, (u, z) => z < band - 0.02 || z > band + 0.24);
   // The two old cannons on wooden carriages in front of it, as in the photos at https://calpe.es/en/discover-calpe/torreo-de-la-peca.
   for (const [u, d, turn] of [[2.3, 2.3, -0.15], [-0.9, 4.3, 0.2]]) {
     const o = out.spot(u, d), n = out.spot(u, d + 1).map((q, i) => q - o[i]), t = [n[0] * cos(turn) - n[1] * sin(turn), n[0] * sin(turn) + n[1] * cos(turn)], side = [t[1], -t[0]], z = ground(o), p = (a, b, h) => T.v([o[0] + t[0] * a + side[0] * b, o[1] + t[1] * a + side[1] * b], z + h);
@@ -104,21 +107,22 @@ const tower = shape(), T = tools(tower);
   const N = P(3.9, 35.5), E = P(6.5, 31), S = P(4, 25.3), A = P(0.4, 27.2), B = P(-1.2, 27.9), house = [N, P(5.4, 34.8), E, S, A, B], high = foot + 6.1;
   T.walls(STONE, house, deep, high - 0.7); T.walls(PLASTER, house, high - 0.7, high); T.top(ROOF, house, high - 0.3);
   const f = T.face(N, B), z0 = ground(f.spot(f.l / 2, 1));
-  rubble(tower, f.l, z0 - 0.5, high - 0.7, (u, z) => f.at(u, z, 0.06), (u, z) => { const h = z - z0; return ![[2.3, 0.65, 2.8, 5.1], [4.6, 0.65, 2.8, 5.1], [1.1, 0.55, 0.9, 2.3], [3.4, 0.7, -1, 2.5], [6.2, 0.55, 0.9, 2.3]].some(([c, w, a, b]) => Math.abs(u - c) < w && h > a && h < b); });
+  if (near) rubble(tower, f.l, z0 - 0.5, high - 0.7, (u, z) => f.at(u, z, 0.06), (u, z) => { const h = z - z0; return ![[2.3, 0.65, 2.8, 5.1], [4.6, 0.65, 2.8, 5.1], [1.1, 0.55, 0.9, 2.3], [3.4, 0.7, -1, 2.5], [6.2, 0.55, 0.9, 2.3]].some(([c, w, a, b]) => Math.abs(u - c) < w && h > a && h < b); });
   for (const u of [2.3, 4.6]) {
     const w = 0.42, bow = (m, q, d, lift) => { const c = f.at(u, z0 + 4.4, d), p = [[-q, 3.0 - lift], [q, 3.0 - lift], ...Array.from({ length: 9 }, (_, i) => [q * cos((i / 8) * PI), 4.4 + q * sin((i / 8) * PI)])]; p.forEach(([a, h], i) => { const [b, k] = p[(i + 1) % p.length]; tower.tri(m, c, f.at(u + a, z0 + h, d), f.at(u + b, z0 + k, d)); }); };
     bow(EDGE, w + 0.18, 0.04, 0.15); bow(GLASS, w, 0.07, 0); for (const k of [-0.2, 0, 0.2]) T.slab(IRON, f, u + k - 0.012, u + k + 0.012, z0 + 3, z0 + 4.75, 0.1, 0.13);
   }
   for (const [u, w, lo, hi, m] of [[1.1, 0.4, 1, 2.1, GLASS], [3.4, 0.55, 0, 2.3, WOOD], [6.2, 0.4, 1, 2.1, GLASS]]) { T.slab(EDGE, f, u - w - 0.12, u + w + 0.12, z0 + lo - 0.05, z0 + hi + 0.14, 0, 0.04); T.slab(m, f, u - w, u + w, z0 + lo, z0 + hi, 0.04, 0.07); }
-}
+  return tower;
+};
 
 const dir = mkdtempSync(join(tmpdir(), "walls-")), source = "https://github.com/journeysbyjoke/opencities/blob/main/site/scripts/art/calpe-walls.mjs";
-const add = (s, o) => { const file = join(dir, `${o.id}.glb`); writeFileSync(file, glb(s)); return addLandmark(folder, file, { by: "journeysbyjoke", at: AT, source, license: "MIT", ...o }, console.log); };
-await add(wall, {
+const add = (draw, o) => { const file = join(dir, `${o.id}.glb`), plain = join(dir, `${o.id}-plain.glb`); writeFileSync(file, glb(draw(true))); writeFileSync(plain, glb(draw(false))); return addLandmark(folder, file, { plain, by: "journeysbyjoke", at: AT, source, license: "MIT", ...o }, console.log); };
+await add(drawWall, {
   id: "muralla-de-calp", building: "w490572489", name: "Muralla de Calp", gates: [{ width: 3.4, height: 5.2, ends: [degrees(out.spot(MID, 1.6)), degrees(out.spot(MID, -1.6))] }],
   notes: "Drawn for OpenCities. The line is OpenStreetMap's. The stone wall and its round arch follow an openly licensed photo, https://commons.wikimedia.org/wiki/File:Muralles_de_Calp,_arc.JPG. The heights, the thickness and the size of the arch are estimated from that photo.",
 });
-await add(tower, {
+await add(drawTower, {
   id: "torreo-de-la-peca", building: "w371611014", name: "Torreó de la Peça",
   notes: "Drawn for OpenCities. The outline is OpenStreetMap's. The cone at the foot and the stone cylinder above it follow https://macma.org/tourism/heritage/torreo-de-la-peca, and the band, the flat top and the two cannons follow the town's page, https://calpe.es/en/discover-calpe/torreo-de-la-peca. The house beside it follows https://commons.wikimedia.org/wiki/File:Muralles_de_Calp,_arc.JPG. All heights, the size of the cannons and where they stand are estimated.",
 });

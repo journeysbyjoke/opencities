@@ -14,7 +14,7 @@
     "#cac3b8"
   ],
   "ground": "#a9a08f",
-  "road": "#66666a",
+  "road": "#525357",
   "green": "#64784a",
   "tiles": [
     "#b56d4c",
@@ -25,5 +25,7 @@
   "wild": "#5f6d46",
   "rock": "#dcd8d1",
   "clear": 30000,
-  "glass": 0.35
+  "glass": 0.35,
+  "photo": 0.7,
+  "close": 1280
 }
