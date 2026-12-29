@@ -1,4 +1,4 @@
-// The two buildings beside the boats of Calpe's harbour: the Lonja, where the fish is sold, and the yacht club with its restaurant terrace. calpe-harbour.mjs draws them before the boats.
+// The buildings beside the boats of Calpe's harbour: the Lonja, where the fish is sold, the yacht club with its restaurant terrace, and the dive center. calpe-harbour.mjs draws them before the boats.
 // The outlines are from OpenStreetMap, which has no heights for them, so they stood there as office blocks of eight floors. Colors, arches and roofs follow photos, and the heights are estimated from doors and people in them.
 import { shape } from "./tools.mjs";
 import { house, put, town } from "./calpe-kit.mjs";
@@ -56,7 +56,34 @@ function club({ ground, spot }) {
   return [[s, { id: "calpe-yacht-club", name: "Real Club Náutico de Calpe", building: "w141309218", at: spot(C) }], [t, { id: "calpe-yacht-club-terrace", name: "Real Club Náutico de Calpe", building: "w141309218", at: spot(C), partly: true, open: true }]];
 }
 
+/** The dive center and the white hall joined to it. It faces the water in the north, with the dive center on the left. */
+const HALL = [[1142, -457], [1146, -482], [1169, -479], [1177, -469], [1195, -449], [1186, -440], [1155, -453], [1155, -455]], DIVE = [[1186, -440], [1195, -449], [1209, -432], [1211, -428], [1210, -422], [1189, -431], [1191, -434], [1185, -437]];
+function dive({ spot }) {
+  const GRAY = "metal #a5abad", RIB = "metal #969c9f", BAND = "paint #1d5ea8", DOOR = "paint #2f7fa8", STUCCO = "paint #d9c3a0", SEA = "paint #4fa3c4", SHELL = "paint #7d7a4e", SUIT = "cloth #23272c", LIME = "cloth #d5d23c", C = [1176, -452], s = shape();
+  const solid = (m, list, y0, y1) => s.skin(m, [y0, y1].map((y) => list.map(([x, n]) => [x - C[0], y, -(n - C[1])])));
+  /** One side of an outline that runs counterclockwise, seen from outside. */
+  const side = (list, i) => { const [a, b] = [list[i], list[(i + 1) % list.length]], turn = atan2(b[1] - a[1], b[0] - a[0]), h = house(s, a, turn, C); return { h, w: h.wall("right", 0), long: hypot(b[0] - a[0], b[1] - a[1]) }; };
+  const ribs = (w, x0, x1, y0, y1, d) => { w.rect(GRAY, x0, x1, y0, y1, d); for (let x = x0 + 0.3; x < x1; x += 0.6) w.rect(RIB, x, x + 0.14, y0, y1, d + 0.04); };
+  const pane = (w, x, y, wide, high) => { w.rect(WHITE, x - 0.07, x + wide + 0.07, y - 0.07, y + high + 0.07, 0.04); for (let k = 0; k < 3; k++) w.rect(GLASS, x + (wide * k) / 3 + 0.04, x + (wide * (k + 1)) / 3 - 0.04, y, y + high, 0.07); };
+  // The white hall: two rows of windows, and gray ribbed metal around the top
+  solid(WHITE, HALL, -1.6, 7.3); HALL.forEach((_, i) => { if (i === 4) return; const { w, long } = side(HALL, i); ribs(w, 0, long, 5.3, 7.5, 0.08); if (long > 6) for (let x = 1.6; x < long - 3.4; x += 4.6) { pane(w, x, 1.5, 2.4, 0.95); pane(w, x, 3.95, 2.4, 0.95); } });
+  { const { w, long } = side(HALL, 5); w.rect(DOOR, long * 0.12, long * 0.12 + 3, -0.4, 2.2, 0.1); }
+  // The dive center: a sand-colored ground floor, and a white upper floor set back from the water
+  const back = DIVE.map(([x, n], i) => (i > 3 ? [x + 1.6, n - 3.7] : [x, n])); solid(STUCCO, DIVE, -1.6, 3.5); solid(WHITE, back, 3.4, 7.1);
+  back.forEach((_, i) => { if (i === 0 || i === 7) return; const { w, long } = side(back, i); ribs(w, 0, long, 5.4, 7.3, 0.08); if (long > 6) for (let x = 1.4; x < long - 2.6; x += 3.9) pane(w, x, 4.15, 2.3, 0.85); });
+  const { h, w, long } = side(DIVE, 4);
+  // Blue shutters and doors, and the wall painting of a turtle in the sea
+  for (const [x, wide, low] of [[0.8, 3, 1.2], [5.2, 2.2, -0.3], [13.4, 2.4, 1.2], [18.9, 2.9, -0.3]]) { w.rect(DOOR, x, x + wide, low, 2.75, 0.06); for (let k = 1; k < 4; k++) w.rect(BAND, x + (wide * k) / 4 - 0.03, x + (wide * k) / 4 + 0.03, low, 2.75, 0.08); }
+  w.rect(SEA, 8.1, 12.9, 0.9, 2.9, 0.05); w.disc(SHELL, 10.6, 1.95, 0.55, 0.08); for (const [x, y, r] of [[11.35, 2.2, 0.2], [10, 2.5, 0.22], [9.9, 1.45, 0.18], [11, 1.4, 0.2]]) w.disc(SHELL, x, y, r, 0.07);
+  // White posts that carry the blue sign over the front
+  for (let i = 0; i <= 4; i++) { const x = 0.25 + ((long - 0.5) * i) / 4; h.block(WHITE, x - 0.24, x + 0.24, -0.5, 0, 3.3, 6.5); } h.block(WHITE, 0, long, -0.55, 0.05, 5.35, 6.65); const sign = h.wall("right", 0.55); sign.rect(BAND, 0.3, long - 0.9, 5.48, 6.52, 0.05); sign.write(LINE, "DIVE & DIVE", long * 0.58, 5.72, 0.58, 0.07, 0.12);
+  sign.rect(RED, 1.6, 3.2, 5.56, 6.44, 0.07); sign.panel(LINE, [[1.6, 6.28], [2.95, 5.56], [3.2, 5.56], [3.2, 5.72], [1.85, 6.44], [1.6, 6.44]], 0.09);
+  // Racks with wetsuits and fins in front of the doors
+  for (const x of [1, 8.2, 14]) { for (const u of [x, x + 1.9, x + 3.8]) h.block(LINE, u - 0.05, u + 0.05, -2.45, -2.35, -0.6, 1.65); h.block(LINE, x, x + 3.8, -2.45, -2.35, 1.6, 1.7); h.block(LINE, x, x + 3.8, -2.45, -2.35, 0.35, 0.43); for (let u = x + 0.25, k = 0; u < x + 3.6; u += 0.34, k++) h.block(k % 4 === 1 ? LIME : k % 4 === 3 ? AWNING : SUIT, u, u + 0.24, -2.47, -2.33, 0.55, 1.6); }
+  return [s, { id: "calpe-dive-center", name: "DIVE&DIVE Centro de Buceo", building: "w168275360", at: spot(C) }];
+}
+
 export async function addBuildings(folder, by) {
   const place = town(folder), notes = "Drawn in code by site/scripts/art/calpe-harbour-buildings.mjs. The outline is from OpenStreetMap. Colors, arches, awnings and roofs follow photos, and all heights are estimated from the doors and people in them. The sides that no photo shows are typical ones.";
-  for (const [drawing, o] of [lonja(place), ...club(place)]) await put(folder, drawing, { by, notes, ...o });
+  for (const [drawing, o] of [lonja(place), dive(place), ...club(place)]) await put(folder, drawing, { by, notes, ...o });
 }
