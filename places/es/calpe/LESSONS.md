@@ -6,4 +6,5 @@
 - **Seagrass looks green too.** The satellite put 125 trees in the shallow bay east of the rock. `dry: true` in `greenery` keeps trees off everything WorldCover calls water.
 - **`lookUp` in `view` counts for every landmark, not only the opening view.** At 110 it framed the Peñón well, and showed only sea above La Muralla Roja.
 - **Las Salinas is open water, though the map calls it a marsh.** The builder doesn't draw marshes, so the lagoon was dry sand. The city's file reads its outline and calls it water, as the Sentinel-2 picture of April 19, 2026, shows it. In a dry summer it can shrink.
+- **A photo with a landmark behind it says where it was taken.** The #CALPE sign isn't on the map. The Peñón stands right behind it in a photo, and the letters get smaller from E to #, which gave the direction it faces. That fits the wall of only one bulge of the promenade, beside the Oceanic. `site/scripts/art/calpe-signs.mjs` draws it.
 - **What is still simple:** La Muralla Roja has its outline and its reds, but its heights are estimated from its floors, and its blue courtyards and stairs are missing. The church and Xanadú still have their plain blocks.
