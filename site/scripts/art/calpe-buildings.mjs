@@ -213,6 +213,28 @@ const MODELS = [
   save("w376628856", "Centro Comercial Plaza Central", [osm(376628856), PNOA, "https://via-arquitectura.net/08/08-104.htm"], "The outline is OpenStreetMap's. The roofs, the two open courts and the lawn follow Spain's official aerial photo. The dark walls, the rounded end, the open gallery, the slats and the sign tower follow a photo by the contributor, and the layout follows the architects' page. Heights are estimated, and the sign has no lettering, because logos stay out.", out);
 }
 
+/** McDonald's and KFC, side by side near the roundabout by Suitopía. No logos, because those stay out. */
+{
+  // Spots in an aerial photo of 1000 by 1000 points, 7 cm each.
+  const at = ([x, y]) => [round(38.6446 + ((500 - y) * 0.07) / 111320), round(0.0543 + ((x - 500) * 0.07) / (111320 * Math.cos((38.6446 * Math.PI) / 180)))];
+  const S = (r, base, top, wall, windows = "none", roofColor = wall) => ({ outline: r.map(at), ...(base && { base }), top, wall, windows, roof: "flat", roofColor });
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), shades = (from, to, n, color) => Array.from({ length: n }, (_, i) => { const [x, y] = mix(from, to, i / (n - 1)); return [S([[x - 2, y - 2], [x + 2, y - 2], [x + 2, y + 2], [x - 2, y + 2]], 0, 2.2, "#77736b"), S([[x - 12, y - 9], [x + 9, y - 12], [x + 12, y + 9], [x - 9, y + 12]], 2.2, 2.5, color)]; }).flat();
+  const NOTES = "The roof, its colors and the terrace follow Spain's official aerial photo. The wall colors and the height are estimated, and the signs are left out, because logos stay out.";
+  save("w376488655", "McDonald's", [osm(376488655), PNOA], NOTES, [
+    S([[655, 240], [745, 265], [735, 322], [783, 335], [738, 515], [600, 485]], 0, 4.3, "#4f5047", "none", "#e6e6e1"), S([[655, 240], [745, 265], [735, 322], [783, 335], [738, 515], [600, 485]], 4.3, 5, "#e9e8e2"),
+    S([[600, 485], [738, 515], [712, 665], [560, 637]], 0, 4, "#4c5a5f", "glass", "#3f7d68"), S([[596, 482], [742, 512], [716, 669], [556, 641]], 4, 4.7, "#3f7d68"),
+    S([[755, 235], [800, 245], [785, 325], [738, 318]], 0, 3.6, "#d9d8d2", "none", "#e6e6e1"), S([[795, 365], [845, 370], [835, 440], [785, 432]], 2.8, 3, "#8fb3cc"),
+    ...shades([655, 672], [735, 690], 4, "#d9b25a"), ...shades([733, 585], [722, 655], 3, "#d9b25a"), ...shades([768, 585], [752, 660], 3, "#d9b25a"),
+  ]);
+  save("w952941949", "KFC", [osm(952941949), PNOA], NOTES, [
+    S([[318, 215], [455, 262], [388, 510], [250, 480]], 0, 3.6, "#e8e6e0", "none", "#eceae5"), S([[318, 215], [455, 262], [388, 510], [250, 480]], 3.6, 4.6, "#b3342f", "none", "#eceae5"),
+    S([[247, 482], [388, 512], [387, 517], [246, 487]], 0.4, 3.2, "#3d4a51", "glass"), S([[335, 128], [410, 138], [408, 175], [328, 170]], 0, 3, "#a4553c"),
+    S([[195, 490], [235, 490], [235, 570], [195, 570]], 2.6, 2.8, "#d8c3ab"), S([[235, 488], [385, 520], [385, 600], [235, 580]], 2.8, 3, "#d8c3ab"),
+    ...[[200, 495], [200, 565], [380, 525], [380, 595], [290, 580]].map(([x, y]) => S([[x - 2, y - 2], [x + 2, y - 2], [x + 2, y + 2], [x - 2, y + 2]], 0, 2.8, "#77736b")),
+    ...shades([318, 612], [390, 595], 3, "#b9774c"),
+  ]);
+}
+
 /** Run with `--models` after every rebuild of the map: it writes the stations' models and puts them into `scene.json`. */
 if (process.argv.includes("--models")) {
   const root = join(import.meta.dirname, "../../.."), cache = join(root, ".cache"), run = (...a) => execFileSync(process.execPath, a, { cwd: root, encoding: "utf8" });
