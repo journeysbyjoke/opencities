@@ -26,6 +26,7 @@
   "rock": "#dcd8d1",
   "clear": 30000,
   "glass": 0.35,
-  "photo": 0.7,
+  "photo": 0.45,
+  "open": 80,
   "close": 1280
 }
