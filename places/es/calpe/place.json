@@ -400,6 +400,12 @@
       "license": "MIT",
       "url": "https://github.com/journeysbyjoke/opencities",
       "used": "Shape of #CALPE"
+    },
+    {
+      "name": "journeysbyjoke",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/calpe-vallesa.mjs",
+      "used": "Shape of Parc de la Vallesa"
     }
   ]
 }
