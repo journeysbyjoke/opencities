@@ -15,7 +15,7 @@ export default {
   settle: (up) => up.map((v) => Math.max(v, 0)),
   // The map lacks the pines on the Peñón and most woods between the villas.
   woods: async (box, say, rock) => [...await woodsFrom(box, say, rock), ...await lagoon()], woodsSource: { ...WORLDCOVER, used: "Woods that OpenStreetMap doesn't have" },
-  // April 19, 2026, had no clouds, and the slopes were still green from the winter rain.
-  greenery: { day: "S2C_MSIL2A_20260419T105021_R051_T31SBC_20260419T161518", cover: "ESA_WorldCover_10m_2021_v200_N36E000", mapped: CRAG,
+  // April 19, 2026, had no clouds, and the slopes were still green from the winter rain. `dry` keeps trees off the seagrass, which looks green in the shallow bays.
+  greenery: { day: "S2C_MSIL2A_20260419T105021_R051_T31SBC_20260419T161518", cover: "ESA_WorldCover_10m_2021_v200_N36E000", mapped: CRAG, dry: true,
     source: { name: "ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021 and 2026) processed by ESA WorldCover consortium", license: "CC BY 4.0", url: "https://esa-worldcover.org/en/data-access", used: "Gardens, farmland and wild trees that the map doesn't have" } },
 };
