@@ -18,3 +18,5 @@
 - **The map often leaves out what a walking street is paved with.** The town's own report says natural stone, so `surfaces` in `es-calpe.mjs` names it by way id.
 - **A paved square on a slope let the ground show through,** because it was a few large flat triangles. `engine/explore/drape.ts` now cuts them small on a slope.
 - **What is estimated in the old town:** the heights of the church, where its belfry stands exactly, the parish house, the number of steps, and how the pots are spread.
+- **The roofs of gas stations aren't buildings on the map.** OpenStreetMap calls them `building=roof`, which the builder leaves out, so only the small shops stood there. `node site/scripts/art/calpe-buildings.mjs --models` puts five of them on the map as small models. Run it again after every rebuild of the map.
+- **`lit` alone is too weak for lines of light.** Suitopía's red lines got a dense row of `bulbs` in `lights.json`, and now show from across the city.
