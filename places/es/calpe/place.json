@@ -216,23 +216,6 @@
       "id": "w43076294",
       "name": "Baños de la Reina",
       "wikidata": "Q42652325",
-      "shape": [
-        {
-          "ends": [
-            [
-              38.64093,
-              0.0601
-            ],
-            [
-              38.64093,
-              0.0614
-            ]
-          ],
-          "width": 45,
-          "low": 0,
-          "high": 5
-        }
-      ],
       "names": {
         "es": "Baños de la Reina",
         "fr": "Baños de la Reina"
@@ -268,6 +251,15 @@
       ]
     }
   ],
+  "pits": [
+    {
+      "name": "Baños de la Reina",
+      "edge": [[38.6408816,0.0609448],[38.6408816,0.0611794],[38.6408731,0.0611794],[38.6408731,0.061253],[38.6409593,0.061253],[38.6409593,0.0611714],[38.6409916,0.0611714],[38.6409916,0.061138],[38.6409719,0.061138],[38.6409719,0.0609448]],
+      "floor": [
+        [[38.6408816,0.0609448,0.22],[38.6408816,0.0611794,0.22],[38.6408731,0.0611794,0.22],[38.6408731,0.061253,0.22],[38.6409593,0.061253,0.22],[38.6409593,0.0611714,0.22],[38.6409916,0.0611714,0.22],[38.6409916,0.061138,0.22],[38.6409719,0.061138,0.22],[38.6409719,0.0609448,0.22]]
+      ]
+    }
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",
@@ -298,6 +290,18 @@
       "license": "CC BY 4.0",
       "url": "https://esa-worldcover.org/en/data-access",
       "used": "Gardens, farmland and wild trees that the map doesn't have"
+    },
+    {
+      "name": "OpenCities, from OpenStreetMap contributors and Ricardo Olcina Doménech's survey",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/calpe-banos.mjs",
+      "used": "Shape of Baños de la Reina"
+    },
+    {
+      "name": "OpenCities, with viewpoints from OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/calpe-flamingos.mjs",
+      "used": "Shape of Flamingos of Las Salinas"
     }
   ]
 }

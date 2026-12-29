@@ -6,4 +6,7 @@
 - **Seagrass looks green too.** The satellite put 125 trees in the shallow bay east of the rock. `dry: true` in `greenery` keeps trees off everything WorldCover calls water.
 - **`lookUp` in `view` counts for every landmark, not only the opening view.** At 110 it framed the Peñón well, and showed only sea above La Muralla Roja.
 - **Las Salinas is open water, though the map calls it a marsh.** The builder doesn't draw marshes, so the lagoon was dry sand. The city's file reads its outline and calls it water, as the Sentinel-2 picture of April 19, 2026, shows it. In a dry summer it can shrink.
+- **The Baños de la Reina are a cut in the ground with a rock model over it.** The map paints water on the ground, so the floor of the cut becomes the water of the tanks, and `calpe-banos.mjs` gives the pool and its channels one outline of water. The sizes come from an archaeologist's survey. The PDF's text loses the digit 1, so check "9,75 m" against the drawing: the pool is about 19 m long.
+- **Flamingos stand where people watch them,** in front of the bird viewpoints that OpenStreetMap has around Las Salinas. Their model has a viewpoint's map id, because a landmark with a `shape` can't have a model of its own too.
+- **After a rebuild,** run `node site/scripts/art/calpe-flamingos.mjs` and `node site/scripts/art/calpe-banos.mjs` again.
 - **What is still simple:** La Muralla Roja has its outline and its reds, but its heights are estimated from its floors, and its blue courtyards and stairs are missing. The church and Xanadú still have their plain blocks.
