@@ -40,10 +40,10 @@ const inside = ([x, y], r) => { let is = false; for (let i = 0, j = r.length - 1
 
 const GREEN = "paint #2f9b72", PALE = "paint #b9d6c0", FLAKE = "paint #5b9a7e", TOP = "stone #e0cfb6", SIDE = "stone #c39a78";
 
-/** The sign on the low beach wall of the Arenal-Bol promenade. `turn` is the compass direction in which the word reads. */
-function arenal(far) {
+/** A sign on a low beach wall. `reads` is the compass direction in which the word runs, with the sea to its left. */
+function sign(far, reads) {
   const g = shape(), high = 1.2, deep = 0.24, gap = 0.2, sill = 0.42, n = far ? 4 : 12, list = [...("#CALPE")].map((c) => LETTERS[c](n));
-  const long = list.reduce((t, l) => t + l[0] * high + gap, -gap), turn = (238 * PI) / 180, ex = sin(turn), ez = -cos(turn);
+  const long = list.reduce((t, l) => t + l[0] * high + gap, -gap), turn = (reads * PI) / 180, ex = sin(turn), ez = -cos(turn);
   // Out to the sea is to the left of the reading direction, seen from above.
   const at = (u, up, out) => [ex * u + ez * out, up, ez * u - ex * out];
   const block = (m, u0, u1, y0, y1, o0, o1) => { const k = [[u0, o0], [u1, o0], [u1, o1], [u0, o1]]; g.skin(m, [y0, y1].map((y) => k.map(([u, o]) => at(u, y, o))), { base: true }); };
@@ -71,12 +71,14 @@ function arenal(far) {
 const folder = process.argv[2] ?? "places/es/calpe", dir = mkdtempSync(join(tmpdir(), "calpe-signs-"));
 try {
   const plain = join(dir, "plain.glb"), detail = join(dir, "detail.glb");
-  for (const [draw, id, name, building, at, source, notes] of [
-    [arenal, "calpe-sign-arenal", "#CALPE", "w1056716435", [38.641953, 0.056633], "https://github.com/journeysbyjoke/opencities",
+  for (const [reads, id, building, at, notes] of [
+    [238, "calpe-sign-arenal", "w1056716435", [38.641953, 0.056633],
       "The letters are 1.20 m high, says https://alicanteplaza.es/calp-instala-el-nombre-del-municipio-en-letras-gigantes-realizadas-con-plasticos-reciclados (read 2026-12-29). Their shapes and colors follow a photo by journeysbyjoke. The spot and direction were worked out from the same photo, from where the Peñón stands behind them. The thickness, the wall's height and the pattern of the flakes are estimates."],
+    [256, "calpe-sign-fossa", "w93129844", [38.648816, 0.075384],
+      "A copy of the sign on the Arenal-Bol promenade, because journeysbyjoke, who knows both, says that they look the same. The news puts it on the promenade of La Fossa beach near Carrer de Ponent, with the Peñón behind it: https://alicanteplaza.es/calp-instala-el-nombre-del-municipio-en-letras-gigantes-realizadas-con-plasticos-reciclados (read 2026-12-29). Its exact spot, size and colors are estimates."],
   ]) {
-    writeFileSync(plain, glb(draw(true)));
-    writeFileSync(detail, glb(draw(false)));
-    await addLandmark(folder, detail, { building, id, name, at, plain, terrainFit: true, by: "journeysbyjoke", source, license: "MIT", notes }, console.log);
+    writeFileSync(plain, glb(sign(true, reads)));
+    writeFileSync(detail, glb(sign(false, reads)));
+    await addLandmark(folder, detail, { building, id, name: "#CALPE", at, plain, terrainFit: true, by: "journeysbyjoke", source: "https://github.com/journeysbyjoke/opencities", license: "MIT", notes }, console.log);
   }
 } finally { rmSync(dir, { recursive: true, force: true }); }
