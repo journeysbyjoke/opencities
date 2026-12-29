@@ -101,7 +101,7 @@ const grill = (x, y, turn) => {
 };
 const GRILLS = [[-39.6, -17.6], [-26.7, -25.7], ll(38.6605 + (-58.1 / 111320), 0.0672 - 64.2 / KX)];
 for (const p of GRILLS) grill(...p, 48);
-k.curb([[-20.9, -11.4], [-27, -22.2], [-31, -28.2], [-31.4, -33.5]], { m: STONE[0], h: 0.1, thick: 0.22 });
+k.curb([[-27.1, -11.2], [-33.2, -22.1], [-36.2, -26.1], [-37.5, -28.8], [-37.5, -33.4]], { m: STONE[0], h: 0.1, thick: 0.22 });
 
 // ---- Tables and boulders under the trees. Where each stands is an estimate. ----
 const taken = [...GRILLS.map((p) => [...p, 6]), [...MAZE, 17]], near = (x, y, r) => taken.some((q) => hypot(q[0] - x, q[1] - y) < q[2] + r) || !free(x, y, 1.5);
