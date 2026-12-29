@@ -1,4 +1,4 @@
-// The boats in Calpe's harbour: four long jetties of the Real Club Náutico, the short ones beside them, and the fishing fleet at the quay of the Lonja.
+// Calpe's harbour: the Lonja and the yacht club (calpe-harbour-buildings.mjs), and the boats: four long jetties of the Real Club Náutico, the short ones beside them, and the fishing fleet at the quay of the Lonja.
 // Run with: node site/scripts/art/calpe-harbour.mjs places/es/calpe GITHUB_USERNAME. It only adds its own models, so it can run again after every rebuild of the place.
 // The jetties' lines are from OpenStreetMap. The boats are typical ones, not particular boats: their number follows the 264 moorings on https://calpe.es/en/discover-calpe/real-club-nautico-calpe, and their sizes, looks and places are estimates.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { groundFrom } from "../../../packages/opencities/src/builder/bridges.mjs";
 import { project } from "../../../packages/opencities/src/builder/geo.mjs";
 import { addLandmark } from "../../../packages/opencities/src/builder/landmark.mjs";
+import { addBuildings } from "./calpe-harbour-buildings.mjs";
 import { glb, shape } from "./tools.mjs";
 
 const { atan2, cos, floor, hypot, max, min, sin, PI } = Math;
@@ -137,6 +138,10 @@ row(south, ...J.f, 1, { sizes: [6, 8], sails: 0, from: 8 }); row(south, ...J.g, 
 const QUAY = [[967, -207], [941, -287], [997, -423]];
 const TRAWLERS = [[0, 12, 20], [0, 20, 22], [0, 28, 19], [0, 36, 21.5], [0, 44, 23], [0, 52, 20], [0, 60, 18.5], [1, 14, 21], [1, 22, 19.5], [1, 38, 22], [1, 46, 18], [1, 54, 20.5]];
 for (const [i, u, L] of TRAWLERS) { const [a, c] = [QUAY[i], QUAY[i + 1]], long = hypot(c[0] - a[0], c[1] - a[1]), t = [(c[0] - a[0]) / long, (c[1] - a[1]) / long], v = [-t[1], t[0]], turn = atan2(v[1], v[0]) ; fleet.push({ from: [a[0] + t[0] * u + v[0] * 2, a[1] + t[1] * u + v[1] * 2], turn, L, wide: KINDS.trawler[1](L), kind: "trawler", r: chance(u, L) }); }
+
+// The Lonja and the yacht club come first. The boats use the same map ids, so any from an earlier run would be taken for the buildings.
+writeFileSync(join(folder, "scene.json"), JSON.stringify({ ...scene, models: (scene.models ?? []).filter((m) => !/^calpe-(marina|fishing)/.test(m.name)) }));
+await addBuildings(folder, by);
 
 const temp = mkdtempSync(join(tmpdir(), "calpe-harbour-"));
 try {
