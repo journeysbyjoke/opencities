@@ -7,3 +7,5 @@
 - **`lookUp` in `view` counts for every landmark, not only the opening view.** At 110 it framed the Peñón well, and showed only sea above La Muralla Roja.
 - **Las Salinas is open water, though the map calls it a marsh.** The builder doesn't draw marshes, so the lagoon was dry sand. The city's file reads its outline and calls it water, as the Sentinel-2 picture of April 19, 2026, shows it. In a dry summer it can shrink.
 - **What is still simple:** La Muralla Roja has its outline and its reds, but its heights are estimated from its floors, and its blue courtyards and stairs are missing. The church and Xanadú still have their plain blocks.
+- **The roofs of gas stations aren't buildings on the map.** OpenStreetMap calls them `building=roof`, which the builder leaves out, so only the small shops stood there. `node site/scripts/art/calpe-buildings.mjs --models` puts five of them on the map as small models. Run it again after every rebuild of the map.
+- **`lit` alone is too weak for lines of light.** Suitopía's red lines got a dense row of `bulbs` in `lights.json`, and now show from across the city.
