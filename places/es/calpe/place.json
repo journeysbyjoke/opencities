@@ -351,5 +351,25 @@
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/calpe-piazza.mjs",
       "used": "Shape of Piazza di Spagna terrace"
     }
+  ],
+  "tunnels": [
+    {
+      "from": [
+        38.6356661,
+        0.075674,
+        170.28
+      ],
+      "to": [
+        38.6354803,
+        0.0761845,
+        191.59
+      ],
+      "levels": [
+        0
+      ],
+      "width": 2.9,
+      "approach": 1,
+      "bare": true
+    }
   ]
 }

@@ -14,7 +14,7 @@ import { putPits } from "./calpe-kit.mjs";
 import { along, glb, mix, shape } from "./tools.mjs";
 
 const { PI, cos, sin, abs, max, min, floor, hypot } = Math, folder = new URL("../../../places/es/calpe/", import.meta.url).pathname, read = (f) => JSON.parse(readFileSync(folder + f, "utf8"));
-const AT = [38.6409, 0.061], KY = 111320, KX = KY * cos((AT[0] * PI) / 180), { to } = project(read("place.json").center), hills = read("scene.json").hills, up = groundFrom(hills);
+const AT = [38.6409, 0.061], KY = 111320, KX = KY * cos((AT[0] * PI) / 180), { to } = project(read("place.json").center), hills = read("scene.json").hills, up = groundFrom(hills, true);
 /** Meters east and north of AT, to a spot on the map. */
 const spot = ([x, y]) => [AT[0] + y / KY, AT[1] + x / KX], ground = (x, y) => { const [lat, lon] = spot([x, y]); return up(to({ lat, lon })); };
 /** Where the map's own ground is cut away, because it is too coarse beside the pool. */
@@ -59,7 +59,7 @@ function rock(x, y) {
   for (const p of plates) { const d = p.to(x, y) + 0.35 * bumps(x / 1.3 + 40, y / 1.3); up = mix(up, max(p.h + p.worn * n, p.h > 1 ? 0 : up), step(-0.15, 0.45, d)); }
   // Along the shore it ends just above the map's own ground, and in the sea below the water.
   const edge = step(0, 2.4, toRim(x, y));
-  return mix(land < 0.45 ? land - 0.4 : land - 0.05, land > 0.4 && toOpen(x, y) < 0.8 ? max(up, land + 0.08) : up, edge);
+  return mix(land < 0.45 ? land - 0.4 : land - 0.05, land > 0.4 && toOpen(x, y) < 0.8 ? max(up, land + 0.1 + 0.08 * n) : up, edge);
 }
 
 // Rock colors: pale dry stone on top, brown where the sea wets it, and a dark edge with seaweed at the water.
