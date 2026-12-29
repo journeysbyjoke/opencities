@@ -91,14 +91,19 @@ export function measuredPaths(center, ways) {
 
 /** Whether walking streets and squares get paving where the map says they are paved with stones, and only there. */
 export const pavesWalks = (center) => Boolean(cityAt(center)?.paved);
+/** Adds the paving that a city's file gives in `surfaces`, by way id, where the map gives none or only says "paved". What the map says otherwise counts. */
+export function surfacedIn(center) {
+  const surfaces = cityAt(center)?.surfaces;
+  return (way) => (surfaces?.[way.id] && way.type !== "relation" && /^(paved)?$/.test(way.tags?.surface ?? "") ? { ...way, tags: { ...way.tags, surface: surfaces[way.id] } } : way);
+}
 
 /** Tells which ways are no streets for cars there, because `street.json` paves them. It only tells, and the ways stay in the map, so the houses on the two sides of such a street stay apart.
  * They also stay among the roads, marked with `asWalked`, so a bridge over one is worked out as before.
  * One that the roads raise as a bridge is still a street, also where only a contributed bridge says so. `known` are those bridges, and `p` is the map's projection. */
 export function pavedWalkIn(center, known = [], p) {
   if (!pavesWalks(center)) return () => false;
-  const bridged = overBridge(known, p);
-  return (way) => leavesStreets(way.tags) && !bridged(way);
+  const bridged = overBridge(known, p), surfaced = surfacedIn(center);
+  return (way) => leavesStreets(surfaced(way).tags) && !bridged(way);
 }
 
 /** The same footbridges for `heightsAlong`, as if each were a model with a measured road. `low` is the map's zero above the sea. */
