@@ -114,20 +114,160 @@
   "added": "2026-12-29",
   "view": {
     "at": [
-      38.6375,
-      0.0705
+      38.637,
+      0.0722
     ],
     "facing": 122,
-    "distance": 1650,
-    "rise": 0.14,
+    "distance": 1350,
+    "rise": 0.13,
     "lookUp": 110
   },
   "landmarks": [
-    {"id":"r2172136","name":"Peñón de Ifach","wikidata":"Q657937","shape":[{"ends":[[38.63523,0.07339],[38.63433,0.07523]],"width":200,"low":60,"high":326},{"ends":[[38.63433,0.07523],[38.63325,0.07775]],"width":200,"low":60,"high":215},{"ends":[[38.63325,0.07775],[38.6319,0.08051]],"width":220,"low":40,"high":215},{"ends":[[38.63596,0.0719],[38.63487,0.07316]],"width":110,"low":20,"high":150}],"names":{"es":"Penyal d'Ifac","fr":"Peñón de Ifach","ja":"ペニャル・ディファク自然公園","de":"Penyal d’Ifac","it":"Peñón de Ifach","pl":"Parque Natural del Peñón de Ifach"}},
-    {"id":"r15487966","name":"La Muralla Roja","also":["w371512899","w371512900"],"wikidata":"Q6032825","names":{"es":"Muralla Roja","fr":"Muralla Roja","ja":"ラ・ムライヤロハ","th":"ลามูรายาโรฆา"}},
-    {"id":"w43076294","name":"Baños de la Reina","wikidata":"Q42652325","shape":[{"ends":[[38.64093,0.0601],[38.64093,0.0614]],"width":45,"low":0,"high":5}],"names":{"es":"Baños de la Reina","fr":"Baños de la Reina"}},
-    {"id":"w371564413","name":"Nuestra Señora de las Nieves","wikidata":"Q57472115","names":{"es":"Iglesia de Nuestra Señora de las Nieves"}},
-    {"id":"r10037488","name":"Las Salinas","shape":[{"ends":[[38.6428,0.0657],[38.6458,0.0665]],"width":300,"low":0,"high":4}]}
+    {
+      "id": "r2172136",
+      "name": "Peñón de Ifach",
+      "wikidata": "Q657937",
+      "shape": [
+        {
+          "ends": [
+            [
+              38.63523,
+              0.07339
+            ],
+            [
+              38.63433,
+              0.07523
+            ]
+          ],
+          "width": 200,
+          "low": 60,
+          "high": 326
+        },
+        {
+          "ends": [
+            [
+              38.63433,
+              0.07523
+            ],
+            [
+              38.63325,
+              0.07775
+            ]
+          ],
+          "width": 200,
+          "low": 60,
+          "high": 215
+        },
+        {
+          "ends": [
+            [
+              38.63325,
+              0.07775
+            ],
+            [
+              38.6319,
+              0.08051
+            ]
+          ],
+          "width": 220,
+          "low": 40,
+          "high": 215
+        },
+        {
+          "ends": [
+            [
+              38.63596,
+              0.0719
+            ],
+            [
+              38.63487,
+              0.07316
+            ]
+          ],
+          "width": 110,
+          "low": 20,
+          "high": 150
+        }
+      ],
+      "names": {
+        "es": "Penyal d'Ifac",
+        "fr": "Peñón de Ifach",
+        "ja": "ペニャル・ディファク自然公園",
+        "de": "Penyal d’Ifac",
+        "it": "Peñón de Ifach",
+        "pl": "Parque Natural del Peñón de Ifach"
+      }
+    },
+    {
+      "id": "r15487966",
+      "name": "La Muralla Roja",
+      "also": [
+        "w371512899",
+        "w371512900"
+      ],
+      "wikidata": "Q6032825",
+      "names": {
+        "es": "Muralla Roja",
+        "fr": "Muralla Roja",
+        "ja": "ラ・ムライヤロハ",
+        "th": "ลามูรายาโรฆา"
+      }
+    },
+    {
+      "id": "w43076294",
+      "name": "Baños de la Reina",
+      "wikidata": "Q42652325",
+      "shape": [
+        {
+          "ends": [
+            [
+              38.64093,
+              0.0601
+            ],
+            [
+              38.64093,
+              0.0614
+            ]
+          ],
+          "width": 45,
+          "low": 0,
+          "high": 5
+        }
+      ],
+      "names": {
+        "es": "Baños de la Reina",
+        "fr": "Baños de la Reina"
+      }
+    },
+    {
+      "id": "w371564413",
+      "name": "Nuestra Señora de las Nieves",
+      "wikidata": "Q57472115",
+      "names": {
+        "es": "Iglesia de Nuestra Señora de las Nieves"
+      }
+    },
+    {
+      "id": "r10037488",
+      "name": "Las Salinas",
+      "shape": [
+        {
+          "ends": [
+            [
+              38.6428,
+              0.0657
+            ],
+            [
+              38.6458,
+              0.0665
+            ]
+          ],
+          "width": 300,
+          "low": 0,
+          "high": 4
+        }
+      ]
+    }
   ],
   "sources": [
     {
