@@ -114,6 +114,8 @@ scene.green = scene.green.flatMap((r) => {
   if (!bare) return [r];
   return outlinesOf(spots, wide, high, { least: 8, clearing: 4 }).map((o) => simplify([...o, o[0]], 0.7).slice(0, -1)).filter((o) => o.length > 2).map((o) => o.flatMap(([x, y]) => [round((x0 + (x + 0.5) * TILE) * 2), round((y1 - (y + 0.5) * TILE) * 2)]));
 });
+// The photo ends at the map's edge, so the country beyond it has none, as `npm run new` writes too.
+if (place.photos && scene.beyond) scene.beyond.bare = true;
 writeFileSync(join(folder, "scene.json"), JSON.stringify(scene));
 console.log(`${chosen.length} squares have a height every ${small} m`);
 
@@ -134,7 +136,8 @@ function pen(home) {
   const normals = new Map(), tri = (m, a, b, c, eye, lean) => { const [p, q, r] = [a, b, c].map(to), e = to(eye), n = [(q[1] - p[1]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[1] - p[1]), (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]), (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])]; const three = n.reduce((s, v, i) => s + v * (e[i] - p[i]), 0) < 0 ? [a, c, b] : [a, b, c]; g.tri(m, ...three.map(to)); if (lean) { if (!normals.has(m)) normals.set(m, []); normals.get(m).push(...three.flatMap(lean)); } };
   return { g, normals, tri, quad: (m, a, b, c, d, eye, lean) => { tri(m, a, b, c, eye, lean); tri(m, a, c, d, eye, lean); } };
 }
-const STONES = ["#958b7a", "#877d6d", "#a1968a", "#7d7364", "#8f8371"], WORN = ["#a08c6d", "#957f60", "#aa9778"];
+// The town's own photos show pale flagstones, a rope between wooden posts on the open side, and orange rock around the tunnel: https://calpe.es/es/descubre-calpe/el-penyal-difac
+const STONES = ["#b3a997", "#a59b88", "#bdb4a4", "#9b917e", "#ada28f"], WORN = ["#b39a77", "#a68c69", "#bfa786"], POST = "paint #9a7a4e", ROPE = "paint #c9b48c";
 /** Lays a path on the ground. Up close it is made of single stones, and from far away it is one strip that stands a little higher, so the simple ground doesn't hide it. */
 function lay({ g, quad }, { kind, wide, p }, far) {
   const step = far ? 3 : kind === "paved" ? 0.55 : 0.8, line = every(p, step), n = far ? 1 : kind === "paved" ? 4 : 2, w = far ? wide + 0.8 : wide;
@@ -142,10 +145,31 @@ function lay({ g, quad }, { kind, wide, p }, far) {
   const spot = (i, k) => { const wobble = far ? 0 : (noise(i * 0.7, k * 5, 2) - 0.5) * (kind === "paved" ? 0.16 : 0.45), s = (k / n - 0.5) * w + wobble, q = line[i].map((v, j) => v + side[i][j] * s); return [...q, ground(q) + (far ? 0.9 : 0.07)]; };
   for (let i = 0; i + 1 < line.length; i++) for (let k = 0; k < n; k++) { const a = spot(i, k); quad(`stone ${far ? (kind === "paved" ? STONES[0] : WORN[0]) : pick(kind === "paved" ? STONES : WORN, i * 0.9, k * 1.7, 5)}`, a, spot(i + 1, k), spot(i + 1, k + 1), spot(i, k + 1), [a[0], a[1], a[2] + 50]); }
 }
+/** A rope between wooden posts, on the side of the trail where the ground falls away. */
+function rail({ tri, quad }, { wide, p }) {
+  const line = every(p, 2.4), posts = line.map((q, i) => {
+    const a = line[max(0, i - 1)], b = line[min(line.length - 1, i + 1)], l = off(a, b) || 1, n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], beyond = (s, far) => ground([q[0] + n[0] * s * far, q[1] + n[1] * s * far]);
+    const s = beyond(1, 4) < beyond(-1, 4) ? 1 : -1, at = [q[0] + n[0] * s * (wide / 2 + 0.2), q[1] + n[1] * s * (wide / 2 + 0.2)];
+    // In a sharp bend a post could stand on the other leg of the trail. None is needed where the ground is level.
+    return beyond(s, 4) > ground(q) - 0.5 || paths.some((o) => o.kind === "paved" && nearest(at, [o]).far < wide / 2 + 0.1) || off(q, NORTH) < 4 ? null : { at, s, foot: ground(at) };
+  });
+  const T = 0.07, SQUARE = [[-T, -T], [T, -T], [T, T], [-T, T]];
+  posts.forEach((o, i) => {
+    if (!o) return;
+    const { at: [x, y], foot } = o, mid = [x, y, foot + 0.4], up = (k, h) => [x + SQUARE[k % 4][0], y + SQUARE[k % 4][1], foot + h], out = (k) => { const c = (SQUARE[k][0] + SQUARE[(k + 1) % 4][0]) * 20, d = (SQUARE[k][1] + SQUARE[(k + 1) % 4][1]) * 20; return [x + c, y + d, mid[2]]; };
+    for (let k = 0; k < 4; k++) quad(POST, up(k, -0.4), up(k + 1, -0.4), up(k + 1, 1), up(k, 1), out(k));
+    quad(POST, up(0, 1), up(1, 1), up(2, 1), up(3, 1), [x, y, foot + 9]);
+    const next = posts[i + 1];
+    if (!next || next.s !== o.s) return;
+    const spot = (t) => [mix(x, next.at[0], t), mix(y, next.at[1], t), mix(foot, next.foot, t) + 0.9 - 0.8 * t * (1 - t)], R = 0.025;
+    for (let k = 0; k < 4; k++) { const a = spot(k / 4), b = spot((k + 1) / 4), lift = (q, h) => [q[0], q[1], q[2] + h]; for (const side of [-1, 1]) quad(ROPE, lift(a, -R), lift(b, -R), lift(b, R), lift(a, R), [a[0] - (b[1] - a[1]) * side * 9, a[1] + (b[0] - a[0]) * side * 9, a[2]]); }
+  });
+  console.log(`${posts.filter(Boolean).length} posts`);
+}
 const HALF = 1.2, HIGH_IN = 2.5, WIDE = 2.9, ARCH = 28;
 /** The rough arch of the tunnel, as spots across and up, from one foot over the top to the other. */
 const arch = (seed) => Array.from({ length: ARCH + 1 }, (_, i) => { const a = PI * (1 - i / ARCH), k = 1 + (i && i < ARCH ? (noise(i * 0.6, seed * 1.3, 4) - 0.5) * 0.22 : 0), c = cos(a), s = sin(a); return [sign(c) * abs(c) ** 0.65 * HALF * k, s ** 0.75 * HIGH_IN * k]; });
-const bed = (v) => LOW + (HIGH - LOW) * max(0, min(1, v / LONG)), ROCK = ["#a39781", "#998c77", "#aca08a", "#928570"], FACE = ["#8f8471", "#8b806d", "#938875"];
+const bed = (v) => LOW + (HIGH - LOW) * max(0, min(1, v / LONG)), ROCK = ["#b3936d", "#a88761", "#bd9f7a", "#9f7f5b"], FACE = ["#b48d63", "#a98259", "#bd9870"];
 const shade = (hex, k) => `#${[1, 3, 5].map((i) => round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("")}`;
 function bore({ tri, quad }) {
   const rim = WIDE / 2 + 0.25, top = 8.2, ends = [];
@@ -176,12 +200,12 @@ const dir = mkdtempSync(join(tmpdir(), "penon-"));
 try {
   for (const { id, building, home, own, extra } of MODELS) {
     const near = pen(home), far = pen(home), files = [join(dir, `${id}.glb`), join(dir, `${id}-far.glb`)];
-    for (const q of own) { lay(near, q); lay(far, q, true); }
+    for (const q of own) { lay(near, q); lay(far, q, true); if (q === trail) rail(near, q); }
     if (extra) { extra(near); extra(far); }
     [near, far].forEach((d, i) => writeFileSync(files[i], glb({ sets: d.g.sets, normals: d.normals })));
     await addLandmark(folder, files[0], {
       id, name: "Ruta Penyal d'Ifac", building, partly: true, open: true, hollow: true, at: globe(home), plain: files[1], by: "journeysbyjoke", source: SPAIN.url, license: "CC-BY-4.0", credit: SPAIN.name,
-      notes: "Drawn in code by site/scripts/art/calpe-penon.mjs. The lines of the trail, the tunnel and the path are OpenStreetMap's, moved by a few meters where the laser scan shows the ledge beside them, and their heights are the scan's. The widths, the stones and the shape of the tunnel's arch are estimated.",
+      notes: "Drawn in code by site/scripts/art/calpe-penon.mjs. The lines of the trail, the tunnel and the path are OpenStreetMap's, moved by a few meters where the laser scan shows the ledge beside them, and their heights are the scan's. The stones, the posts with their rope and the orange rock follow photos on the town's own site, https://calpe.es/es/descubre-calpe/el-penyal-difac. The widths and the shape of the tunnel's arch are estimated.",
     }, console.log);
   }
 } finally { rmSync(dir, { recursive: true }); }
