@@ -1,7 +1,7 @@
 // Parc de la Vallesa in Calpe: the picnic area with its barbecues, the stone wall beside it, and the playground, a maze of robinia posts around five round clearings.
 //   node --experimental-strip-types site/scripts/art/calpe-vallesa.mjs OUT.glb
 //   npm run landmark -- places/es/calpe OUT.glb --building w94441364 --name "Parc de la Vallesa" ... (the whole command is in places/es/calpe/LESSONS.md)
-// The outline and the barbecue spot are OpenStreetMap's. The town hall names the parts: a wooden maze on five clearings with a tower and a slide, barbecues, rustic furniture and a clay path.
+// The outline and the barbecue spot are OpenStreetMap's. The white barbecues, the tables on steel tubes and the bare earth follow the photos on calpe.es. The town hall names the rest: a wooden maze on five clearings with a tower and a slide, barbecues, rustic furniture and a clay path.
 // How many posts and tables there are, and where each stands inside the park, is an estimate.
 import { readFileSync } from "node:fs";
 import { grounds } from "./wasatch-grounds.mjs";
@@ -23,7 +23,9 @@ for (let i = 0; i + 2 < spots.length; i += 3) { const p = [spots[i] / 2 - EX, sp
 const free = (x, y, r) => trees.every((t) => hypot(t[0] - x, t[1] - y) > r) && inside([x, y], PARK);
 if (process.env.PLAN) { for (let y = 85; y > -165; y -= 5) console.log(String(y).padStart(5), Array.from({ length: 52 }, (_, i) => { const x = -100 + i * 5; return trees.some((t) => hypot(t[0] - x, t[1] - y) < 2.5) ? "T" : inside([x, y], PARK) ? "." : " "; }).join("")); process.exit(); }
 
-const CLAY = "dull #c2a27a", SAND = "dull #d8c6a0", WOOD = ["paint #a5835c", "paint #97764f", "paint #b08f68"], PLANK = "paint #8f6a45", STEEL = "metal #b9bec2", STONE = ["stone #c9bda6", "stone #bdb099", "stone #d3c9b5"], BRICK = "stone #cdb89a", DARK = "dull #3b3632";
+const CLAY = "dull #c2a27a", SAND = "dull #d8c6a0", WOOD = ["paint #a5835c", "paint #97764f", "paint #b08f68"], PLANK = "paint #8f6a45", STEEL = "metal #b9bec2", STONE = ["stone #c9bda6", "stone #bdb099", "stone #d3c9b5"], DARK = "dull #3b3632";
+// The park has bare earth under its pines, not a lawn.
+k.area("dull #b39a78", PARK, 0.03, { cell: 5 });
 const wood = (n) => WOOD[Math.floor(roll(n) * WOOD.length)];
 
 // ---- The clay path: from the avenue, between the playground and the picnic area, and around the north side. ----
@@ -74,21 +76,33 @@ k.spots([...FLOOR, FLOOR[0]], 1.9).forEach(([x, y], i) => { const c = [-54, -28]
 k.spots(smooth([[-76, 6], [-52, 14], [-26, 16.5], [-14, 19]], 2), 0.55).forEach(([x, y, turn], i) => { if (!free(x, y, 0.6) || (i > 22 && i < 26)) return; for (const [z, w] of [[0, 0.62], [0.27, 0.52], [0.52, 0.42]]) k.slab(STONE[Math.floor(roll(i * 3 + z) * 3)], x + 0.1 * (roll(i + z) - 0.5), y, 0.53, w, z - (z ? 0 : 0.25), z + 0.26, turn + 8 * (roll(i * 5 + z) - 0.5)); });
 
 // ---- The picnic area: tables with their benches, and barbecues of masonry. ----
+const BROWN = "paint #4a3228", GREEN = "metal #2c3f36", PLASTER = "stone #e9e7e0", SOOT = "dull #2a2726", BASE = "dull #6f8574";
+/** Dark planks on a frame of bent steel tubes. */
 const table = (x, y, turn) => {
   const a = (turn * PI) / 180, f = (u, v) => [x + u * cos(a) - v * sin(a), y + u * sin(a) + v * cos(a)];
-  k.slab(PLANK, ...f(0, 0), 1.9, 0.78, 0.7, 0.78, turn);
-  for (const s of [-1, 1]) { k.slab(PLANK, ...f(0, s * 0.72), 1.9, 0.27, 0.42, 0.48, turn); k.slab(PLANK, ...f(s * 0.68, 0), 0.09, 1.5, 0.34, 0.42, turn); for (const t of [-1, 1]) k.bar(PLANK, k.on(...f(s * 0.68, t * 0.62), -0.1), k.on(...f(s * 0.68, t * 0.22), 0.7), 0.09); }
+  for (const v of [-0.33, -0.11, 0.11, 0.33]) k.slab(BROWN, ...f(0, v), 1.9, 0.19, 0.72, 0.77, turn);
+  for (const s of [-1, 1]) { k.slab(BROWN, ...f(0, s * 0.8), 1.9, 0.26, 0.42, 0.47, turn); for (const u of [-0.62, 0.62]) { const line = [[s * 0.3, 0.72], [s * 0.06, 0.45], [s * 0.1, 0.16], [s * 0.3, 0.06], [s * 0.66, 0.04], [s * 0.8, 0.16], [s * 0.8, 0.42]]; for (let i = 0; i + 1 < line.length; i++) k.bar(GREEN, k.on(...f(u, line[i][0]), line[i][1]), k.on(...f(u, line[i + 1][0]), line[i + 1][1]), 0.05); } }
 };
+/** A white shelter with a low gable. A sooty hood rises over the fire in its middle, with a counter on each side. */
 const grill = (x, y, turn) => {
-  const a = (turn * PI) / 180, f = (u, v) => [x + u * cos(a) - v * sin(a), y + u * sin(a) + v * cos(a)];
-  k.slab(BRICK, x, y, 1.5, 0.85, -0.3, 0.85, turn); k.slab(DARK, ...f(0, -0.05), 1.15, 0.6, 0.85, 0.87, turn);
-  for (const s of [-1, 1]) k.slab(BRICK, ...f(s * 0.66, 0), 0.18, 0.85, 0.85, 1.7, turn); k.slab(BRICK, ...f(0, 0.36), 1.5, 0.14, 0.85, 1.7, turn);
-  for (let i = -5; i <= 5; i++) k.bar(STEEL, k.on(...f(i * 0.1, -0.36), 1.02), k.on(...f(i * 0.1, 0.28), 1.02), 0.02);
-  const g = k.ground(x, y); k.skin(BRICK, [[rect(x, y, 1.5, 0.85, turn), g + 1.7], [rect(...f(0, 0.12), 0.5, 0.45, turn), g + 2.3], [rect(...f(0, 0.12), 0.5, 0.45, turn), g + 2.9]]);
+  const a = (turn * PI) / 180, f = (u, v) => [x + u * cos(a) - v * sin(a), y + u * sin(a) + v * cos(a)], g = k.ground(x, y), q = (u, v, z) => [...f(u, v), g + z];
+  const H = 2.25, E = 1.35, X = 2.2, D = 1.1, top = (u) => H - (Math.abs(u) * (H - E)) / X;
+  k.slab(BASE, ...f(0, -0.3), 5, 3.2, -0.5, 0.06, turn);
+  // The back, the two ends, and the roof, which follows the gable.
+  k.slab(PLASTER, ...f(0, D - 0.08), 2 * X, 0.16, -0.4, E, turn); for (const s of [-1, 1]) k.slab(PLASTER, ...f(s * (X - 0.08), 0), 0.16, 2 * D, -0.4, E, turn);
+  for (const v of [D, D - 0.16]) { const t = [q(-X, v, E), q(X, v, E), q(0, v, H)]; k.tri(PLASTER, ...(v === D ? [t[1], t[0], t[2]] : t)); }
+  for (const s of [-1, 1]) { const r = [q(0, -D, H), q(s * X, -D, E), q(s * X, D, E), q(0, D, H)], low = r.map(([p, o, z]) => [p, o, z - 0.14]); k.quad(PLASTER, ...(s > 0 ? r : [...r].reverse())); k.quad(PLASTER, ...(s > 0 ? [...low].reverse() : low)); const e = [q(0, -D, H - 0.14), q(s * X, -D, E - 0.14), q(s * X, -D, E), q(0, -D, H)]; k.quad(PLASTER, ...(s > 0 ? e : e.reverse())); }
+  // The front of the hood, black inside, over the hearth.
+  for (const s of [-1, 1]) { const w = [q(s * 0.62, -D + 0.02, 0), q(s * 0.85, -D + 0.02, 0), q(s * 0.85, -D + 0.02, top(0.85) - 0.1), q(s * 0.62, -D + 0.02, top(0.62) - 0.1)]; k.quad(PLASTER, ...(s > 0 ? w : w.reverse())); k.slab(PLASTER, ...f(s * 0.735, 0), 0.23, 2 * D - 0.1, -0.4, 1.5, turn); }
+  k.slab(SOOT, ...f(0, 0.55), 1.24, 0.8, 0.06, 1.95, turn); k.slab(PLASTER, ...f(0, -0.45), 1.24, 1.2, 0.5, 0.72, turn); k.slab(SOOT, ...f(0, -0.4), 1.1, 0.9, 0.72, 0.75, turn);
+  for (let i = -5; i <= 5; i++) k.bar(STEEL, k.on(...f(i * 0.1, -0.85), 0.9), k.on(...f(i * 0.1, 0.1), 0.9), 0.02);
+  for (const s of [-1, 1]) k.slab(PLASTER, ...f(s * 1.45, 0.2), 1.2, 1.6, 0.74, 0.84, turn);
 };
 const onPath = (x, y) => [...PATH, ...SPUR].some((p) => hypot(p[0] - x, p[1] - y) < 2.6);
 let tables = 0; const taken = [];
-for (const [x, y, t] of [[1, 9, 0], [22, 24, 20], [46, 30, 10], [72, 52, 190], [-30, 27, 170]]) for (let j = 0; j < 40; j++) { const p = [x + (j % 7) * 0.7, y + Math.floor(j / 7) * 0.7]; if (free(...p, 1.4) && !onPath(...p)) { grill(...p, t); taken.push(p); break; } }
-for (let i = 0; i < 400 && tables < 22; i++) { const x = -62 + 166 * roll(i * 2.3 + 1), y = 18 + 54 * roll(i * 3.1 + 7); if (!free(x, y, 1.5) || onPath(x, y) || taken.some((q) => hypot(q[0] - x, q[1] - y) < 5.5)) continue; table(x, y, 360 * roll(i)); taken.push([x, y]); tables++; }
+for (const [x, y, t] of [[1, 9, 0], [22, 24, 20], [46, 30, 10], [72, 52, 190], [-30, 27, 170]]) for (let j = 0; j < 40; j++) { const p = [x + (j % 7) * 0.7, y + Math.floor(j / 7) * 0.7]; if (free(...p, 3) && !onPath(...p)) { grill(...p, t); taken.push(p); break; } }
+for (let i = 0; i < 400 && tables < 22; i++) { const x = -62 + 166 * roll(i * 2.3 + 1), y = 18 + 54 * roll(i * 3.1 + 7); if (!free(x, y, 1.5) || onPath(x, y) || taken.some((q) => hypot(q[0] - x, q[1] - y) < 6)) continue; table(x, y, 360 * roll(i)); taken.push([x, y]); tables++; }
+// Boulders lie about under the trees.
+for (let i = 0; i < 26; i++) { const x = -60 + 165 * roll(i * 5.7 + 2), y = 20 + 52 * roll(i * 4.3 + 9); if (!free(x, y, 1.2) || onPath(x, y) || taken.some((q) => hypot(q[0] - x, q[1] - y) < 3.5)) continue; const r = 0.4 + 0.6 * roll(i); k.post(STONE[i % 3], x, y, [[r, -0.2], [r * 1.05, r * 0.25], [r * 0.7, r * 0.6], [r * 0.2, r * 0.7]], 7); }
 console.log(`${posts.length} posts, ${tables} tables`);
 k.save(out);
