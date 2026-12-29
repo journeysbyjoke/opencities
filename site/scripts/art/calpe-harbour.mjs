@@ -148,7 +148,7 @@ try {
     const { lat, lon } = map.from(m.o.map((v) => v * 2)), at = [lat, lon].map((v) => Math.round(v * 1e6) / 1e6), file = join(temp, `${m.id}.glb`), plain = join(temp, `${m.id}-far.glb`);
     writeFileSync(file, glb(draw(m.o, m.boats, m.jetties, false))); writeFileSync(plain, glb(draw(m.o, m.boats, m.jetties, true)));
     await addLandmark(folder, file, { id: m.id, name: m.name, building: m.building, by, at, plain, partly: true, open: true, credit: "OpenStreetMap contributors", license: "ODbL-1.0", source: "https://www.openstreetmap.org/copyright",
-      notes: `Drawn in code by site/scripts/art/calpe-harbour.mjs. ${m.jetties.length ? "The jetties' lines are from OpenStreetMap (${m.ways}). " : "The quay's line is from OpenStreetMap. "}The ${m.boats.length} boats are typical ones, not particular boats, and their sizes and places are estimates.` }, console.log);
+      notes: `Drawn in code by site/scripts/art/calpe-harbour.mjs. ${m.jetties.length ? `The jetties' lines are from OpenStreetMap (${m.ways}). ` : "The quay's line is from OpenStreetMap. "}The ${m.boats.length} boats are typical ones, not particular boats, and their sizes and places are estimates.` }, console.log);
     console.log(`  ${m.boats.length} boats`);
   }
 } finally { rmSync(temp, { recursive: true }); }
