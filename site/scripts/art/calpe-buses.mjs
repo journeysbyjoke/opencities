@@ -1,8 +1,8 @@
-// Calpe's bus station on the Avinguda de la Generalitat Valenciana: four long timber roofs over the platforms, the ticket office, and the ramp that comes down from the Avinguda de la Diputació.
+// Calpe's bus station on the Avinguda de la Generalitat Valenciana: four long wavy roofs of wooden slats over the platforms, the ticket office, and the ramp that comes down from the Avinguda de la Diputació.
 //   node --no-warnings --experimental-strip-types site/scripts/art/calpe-buses.mjs
 // Run it again after `npm run new` or a change of the ground.
-// The roofs, curbs, office and ramp stand where the official aerial photo shows them (PNOA, Instituto Geográfico Nacional, CC BY 4.0, scne.es). The roofs' height comes from the length of their shadows beside that of the ramp, whose top is level with the avenue.
-// That the roofs are timber is from https://en.lamarinaalta.com/estacion-de-autobuses-en-calp-situacion-servicios-y-rutas/. Their posts, the office's doors, the stairs, the lamps, the benches and the buses are estimates.
+// The roofs, curbs, office and ramp stand where the official aerial photo shows them (PNOA, Instituto Geográfico Nacional, CC BY 4.0, scne.es), and the length of their shadows gives the roofs' height.
+// The waves of wooden slats, the steel posts on their pale feet, the white office and wall, and the wooden ramp follow two photos of the station. How high each wave is, the lamps' places, the benches and the buses are estimates.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,7 +12,7 @@ import { grounds } from "./wasatch-grounds.mjs";
 
 const AT = [38.6468, 0.0445], ID = "w665788386", folder = new URL("../../../places/es/calpe", import.meta.url).pathname;
 const { PI, cos, hypot, max, min, round, sin } = Math, k = grounds("es/calpe", AT), mix = (a, b, t) => a + (b - a) * t;
-const TIMBER = "wood #a87443", ROOF = "paint #bcae98", UNDER = "wood #b98a58", PAVE = "stone #cdbfab", CURB = "stone #ddd6c8", STEEL = "metal #7c8184", RAIL = "paint #d9d6cd", WALL = "paint #e4ddd0", GLASS = "glass #3c4a52", BENCH = "concrete #a9a398", WHITE = "paint #f1f2f0", DARK = "dull #1f2224", LAMP = "lamp #f6ead0";
+const SLAT = "wood #7d5538", DECK = "wood #64402a", ROOF = "paint #ecebe6", PAVE = "stone #e2dccf", CURB = "stone #eeeae0", STEEL = "metal #8f979b", DARKSTEEL = "metal #5d6366", FOOT = "concrete #c4c4be", RAIL = "metal #b9c0c3", WALL = "paint #f1f0eb", GLASS = "glass #3c4a52", DOOR = "paint #7a5236", WHITE = "paint #f1f2f0", DARK = "dull #1f2224", LAMP = "lamp #f6f1e4", GRASS = "paint #76824f";
 
 /** A box on any four corners, counterclockwise from above, each with its own top. */
 function box(m, ring, tops, deep, under = m) {
@@ -28,28 +28,27 @@ paved([[22.4, 34], [22.4, -7], [20.4, -9], [19, -14.8], [28, -15], [28, 34]]);
 // The one in the middle, with a round end where the buses turn.
 paved([[7.5, 34], [6.2, 37], [2.5, 38.6], [-1, 37.2], [-2.7, 34], [-1.2, 12], [-0.8, -5.8], [-2.4, -9], [-2.2, -12.8], [-0.6, -15.8], [1.4, -17.4], [4, -18.3], [7.6, -18.4], [10.8, -17], [13.2, -14.6], [14.3, -11.8], [13.6, -7.3], [12.1, -4.8], [10.2, -2.9]]);
 
+paved([[28, 37], [34, 37], [36.4, 33], [34, 28], [28, 27]]);
+
 // ---- Roofs. ----
-const HIGH = 4.3;
-/** A long roof between two ends, on timber posts with struts. `lean` moves the posts away from its middle. */
-function roof(a, b, wide, lean = 0) {
-  const L = hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]], za = k.ground(...a) + HIGH, zb = k.ground(...b) + HIGH, P = (u, v) => [a[0] + d[0] * u + n[0] * v, a[1] + d[1] * u + n[1] * v], z = (u) => mix(za, zb, u / L), parts = round(L / 5.07), step = L / parts;
-  for (let i = 0; i < parts; i++) { const [u, w] = [i * step + 0.02, (i + 1) * step - 0.02]; box(ROOF, [P(u, wide / 2), P(u, -wide / 2), P(w, -wide / 2), P(w, wide / 2)], [z(u), z(u), z(w), z(w)], 0.14, UNDER); }
-  for (const v of [-0.32, 0.32].map((q) => q * wide)) k.bar(TIMBER, [...P(0, v), z(0) - 0.27], [...P(L, v), z(L) - 0.27], 0.14, 0.26);
+const HIGH = 4.2, WAVE = 0.55, LONG = 19;
+/** A long roof between two ends: wooden slats on two curved steel beams, between two rows of posts. `phase` says where its wave begins. */
+function roof(a, b, wide, phase) {
+  const L = hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]], za = k.ground(...a) + HIGH, zb = k.ground(...b) + HIGH, P = (u, v) => [a[0] + d[0] * u + n[0] * v, a[1] + d[1] * u + n[1] * v], z = (u) => mix(za, zb, u / L) + WAVE * sin((u / LONG) * 2 * PI + phase), parts = round(L / 5.07), step = L / parts, turn = (Math.atan2(d[1], d[0]) * 180) / PI, side = wide / 2;
+  const many = round(L / 0.3); for (let i = 0; i < many; i++) { const u = ((i + 0.5) / many) * L, [p, q] = [u - 0.095, u + 0.095]; box(SLAT, [P(p, side), P(p, -side), P(q, -side), P(q, side)], [z(p), z(p), z(q), z(q)], 0.05); }
+  const bends = Math.ceil(L / 1.2); for (const v of [-1, 1]) for (let i = 0; i < bends; i++) { const [p, q] = [i, i + 1].map((j) => (j / bends) * L); k.bar(STEEL, [...P(p, v * (side - 0.06)), z(p) - 0.13], [...P(q, v * (side - 0.06)), z(q) - 0.13], 0.08, 0.16); }
   for (let i = 0; i <= parts; i++) {
-    const u = min(L - 0.3, max(0.3, i * step)), top = z(u) - 0.4, foot = P(u, lean), g = k.ground(...foot);
-    k.bar(TIMBER, [...P(u, -wide * 0.48), top - 0.02], [...P(u, wide * 0.48), top - 0.02], 0.16, 0.3);
-    k.bar(STEEL, [...foot, g - 0.2], [...foot, g + 0.45], 0.3); k.bar(TIMBER, [...foot, g + 0.4], [...foot, top - 0.1], 0.24);
-    for (const s of [-1, 1]) k.bar(TIMBER, [...foot, top - 1.15], [...P(u, max(-wide * 0.4, min(wide * 0.4, lean + s * wide * 0.36))), top - 0.12], 0.13);
+    const u = min(L - 0.4, max(0.4, i * step));
+    k.bar(STEEL, [...P(u, -side), z(u) - 0.16], [...P(u, side), z(u) - 0.16], 0.1, 0.18);
+    for (const v of [-1, 1]) { const p = P(u, v * (side + 0.05)), g = k.ground(...p); k.prism(FOOT, rect(...p, 0.3, 0.2, turn), g - 0.3, g + 0.95); k.prism(FOOT, rect(...p, 0.46, 0.24, turn), g - 0.3, g + 0.5); k.bar(STEEL, [...p, g + 0.5], [...p, z(u) + 0.22], 0.17); }
   }
-  // A lamp under every other piece of roof.
-  for (let i = 0; i < parts; i += 2) { const u = (i + 0.5) * step; k.bar(LAMP, [...P(u - 0.6, 0), z(u - 0.6) - 0.2], [...P(u + 0.6, 0), z(u + 0.6) - 0.2], 0.14, 0.08); }
-  // Benches without backs, between the posts.
-  for (let i = 1; i < parts; i += 2) { const c = P((i + 0.5) * step, lean), t = (Math.atan2(d[1], d[0]) * 180) / PI, g = k.ground(...c) + 0.15; k.prism(BENCH, rect(...c, 2.2, 0.48, t), g + 0.36, g + 0.46, { base: true }); for (const s of [-0.8, 0.8]) k.prism(BENCH, rect(c[0] + d[0] * s, c[1] + d[1] * s, 0.2, 0.4, t), g - 0.1, g + 0.37); }
+  // Benches: a wooden seat on a white block.
+  for (let i = 1; i < parts; i += 2) { const c = P((i + 0.5) * step, 0), g = k.ground(...c) + 0.15; k.prism(WALL, rect(...c, 1.5, 0.34, turn), g - 0.1, g + 0.38); k.prism(SLAT, rect(...c, 2, 0.48, turn), g + 0.38, g + 0.46, { base: true }); }
 }
-roof([-11.4, -18], [-19.4, 32], 3.9);
-roof([24.4, -14.8], [24.7, 35], 4.1);
-roof([1.0, -5.4], [-1.0, 33.4], 2.9, -0.3);
-roof([8.2, -5.4], [5.8, 33.4], 3.6, 0.3);
+roof([-11.4, -18], [-19.4, 32], 3.9, 0.4);
+roof([24.4, -14.8], [24.7, 35], 4.1, 5.6);
+roof([1.0, -5.4], [-1.0, 33.4], 2.9, 2.6);
+roof([8.2, -5.4], [5.8, 33.4], 3.6, 2.6);
 
 // ---- The ticket office, in two halves with the ramp between them. ----
 for (const [x0, x1, front] of [[0.2, 3.9, 1], [7.4, 10.8, -1]]) {
@@ -57,10 +56,10 @@ for (const [x0, x1, front] of [[0.2, 3.9, 1], [7.4, 10.8, -1]]) {
   k.prism(WALL, ring, g - 0.8, top); k.prism(ROOF, [[x0 - 0.25, y0 - 0.25], [x1 + 0.25, y0 - 0.25], [x1 + 0.25, y1 + 0.25], [x0 - 0.25, y1 + 0.25]], top, top + 0.22, { base: true });
   // A door and a counter window toward the buses.
   const x = front > 0 ? x0 - 0.03 : x1 + 0.03, pane = (m, a, b, lo, hi) => { const q = [[x, b, g + lo], [x, a, g + lo], [x, a, g + hi], [x, b, g + hi]]; k.quad(m, ...(front > 0 ? q : q.reverse())); };
-  pane(TIMBER, y0 + 0.8, y0 + 1.8, 0.15, 2.3); pane(GLASS, y0 + 2.7, y0 + 5.9, 1, 2.3);
+  pane(DOOR, y0 + 0.8, y0 + 1.8, 0.15, 2.3); pane(GLASS, y0 + 2.7, y0 + 5.9, 1, 2.3);
 }
 
-// ---- The ramp from the avenue: a bridge over the place where the buses turn, then a slope between the two roofs. ----
+// ---- The ramp from the avenue, for people on foot only and dark brown: a bridge over the place where the buses turn, then a slope between the two roofs. ----
 const RAMP = [[6.9, -34], [6.7, -28.5], [6.2, -18.2], [5, -5], [2.4, 26.4]], WIDE = 1.9, length = [0]; RAMP.forEach((p, i) => i && length.push(length[i - 1] + hypot(p[0] - RAMP[i - 1][0], p[1] - RAMP[i - 1][1])));
 const head = k.ground(...RAMP[0]) + 0.1, foot = k.ground(...RAMP.at(-1)) + 0.17, LEVEL = length[2], long = length.at(-1);
 const height = (s) => (s < LEVEL ? head : mix(head, foot, (s - LEVEL) / (long - LEVEL))), on = (s) => { let i = 1; while (i < RAMP.length - 1 && s > length[i]) i++; const [a, b] = [RAMP[i - 1], RAMP[i]], t = (s - length[i - 1]) / (length[i] - length[i - 1]); return a.map((v, j) => mix(v, b[j], t)); };
@@ -68,14 +67,25 @@ const across = (s) => { const a = on(max(0, s - 1)), b = on(min(long, s + 1)), l
 const N = Math.ceil(long / 2), floor = [];
 for (let i = 0; i < N; i++) {
   const [a, b] = [(i / N) * long, ((i + 1) / N) * long], [za, zb] = [height(a), height(b)], solid = min(za, zb) - k.ground(...on(b)) < 1.1;
-  box(PAVE, [edge(a, WIDE / 2), edge(a, -WIDE / 2), edge(b, -WIDE / 2), edge(b, WIDE / 2)], [za, za, zb, zb], solid ? (p) => k.ground(...p) - 0.3 : 0.28, STEEL);
-  for (const v of [-1, 1]) { const w = v * (WIDE / 2 - 0.05), p = (s, h) => [...edge(s, w), height(s) + h]; for (const h of [0.35, 0.68]) k.bar(RAIL, p(a, h), p(b, h), 0.035); k.bar(RAIL, p(a, 1.02), p(b, 1.02), 0.07); k.bar(RAIL, p(a, 0), p(a, 1.02), 0.06); }
+  box(DECK, [edge(a, WIDE / 2), edge(a, -WIDE / 2), edge(b, -WIDE / 2), edge(b, WIDE / 2)], [za, za, zb, zb], solid ? (p) => k.ground(...p) - 0.3 : 0.06, DECK);
+  for (const v of [-1, 1]) if (!solid) { const w = v * (WIDE / 2 - 0.04); k.bar(DARKSTEEL, [...edge(a, w), za - 0.2], [...edge(b, w), zb - 0.2], 0.08, 0.28); }
+  for (const v of [-1, 1]) { const w = v * (WIDE / 2 - 0.05), p = (s, h) => [...edge(s, w), height(s) + h]; for (const h of [0.25, 0.5, 0.75]) k.bar(RAIL, p(a, h), p(b, h), 0.035); k.bar(RAIL, p(a, 1.02), p(b, 1.02), 0.07); k.bar(RAIL, p(a, 0), p(a, 1.02), 0.06); }
   if (!solid && i % 4 === 2) for (const v of [-0.7, 0.7]) { const p = edge(a, v); k.bar(STEEL, [...p, k.ground(...p) - 0.3], [...p, za - 0.2], 0.18); }
 }
 for (let s = 0; s <= long; s += 2) floor.push([on(s), height(s)]);
 
-// Stairs from the avenue down to the platforms on both sides.
-k.stairs([-12.2, -31], [-12.2, -22.4], 1.8, { m: CURB, rail: RAIL }); k.stairs([24.6, -30], [24.6, -19.5], 1.8, { m: CURB, rail: RAIL });
+// Two ribbed bins where the ramp comes down.
+for (const v of [-1.6, 1.6]) { const p = edge(long - 1, v), g = k.ground(...p) + 0.15; k.post(STEEL, ...p, [[0.27, 0], [0.27, 1]], 14); for (let i = 1; i < 5; i++) k.post(FOOT, ...p, [[0.29, 0.15 + i * 0.17], [0.29, 0.19 + i * 0.17]], 14); void g; }
+
+// ---- The white wall that holds up the avenue, the planting behind it, and the steel stairs down to the platforms. ----
+const top = head - 0.35, line = [[-16, -29.4], [6.8, -28.6], [29.2, -27.4]];
+for (const [p, q] of [[line[0], [5.8, -28.64]], [[7.8, -28.55], line[2]], [[5.8, -28.64], [7.8, -28.55]]]) k.hold([p, q], top, { m: WALL, cap: WALL, joint: WALL, thick: 0.3, deep: 0.5 });
+k.area(GRASS, [[-16, -36.5], [29.2, -35], ...[...line].reverse()], 0, { cell: 5, level: (x, y) => max(top - 0.12, k.ground(x, y) - 0.2) });
+for (const x of [-12.2, 24.6]) { const y = x < 0 ? -29.2 : -27.7, to = [x, y + 7.2]; k.stairs([x, y], to, 1.8, { m: STEEL, from: top, to: k.ground(...to) + 0.17, rail: RAIL }); }
+
+// ---- Round lamps and the white pots with yuccas. ----
+for (const [x, y] of [[-14.2, -19.4], [21, -11.5], [29.6, 14], [29.8, -8], [30.2, 35], [2.4, 36.4]]) { k.post(STEEL, x, y, [[0.09, -0.2], [0.05, 4.3]], 8); k.post(LAMP, x, y, [[0.12, 4.3], [0.26, 4.42], [0.3, 4.6], [0.24, 4.8]], 12); k.post(FOOT, x, y, [[0.31, 4.62], [0.22, 4.84], [0.03, 4.9]], 12); }
+for (const [x, y] of [[31.5, 33], [29.5, 29]]) { k.post(WALL, x, y, [[0.45, 0], [0.62, 1], [0.7, 1.02], [0.72, 1.25], [0.6, 1.25], [0.55, 1.15]], 18); const g = k.ground(x, y) + 1.15; k.bar("dull #6a5140", [x, y, g - 0.1], [x, y, g + 0.5], 0.14); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.75 * sin(0.35 + (i / 26) * 1.2), h = 0.4 + 1.0 * cos(0.35 + (i / 26) * 1.2), q = [x + r * cos(a), y + r * sin(a), g + 0.3 + h], s = [-sin(a) * 0.05, cos(a) * 0.05], o = [x, y, g + 0.4]; for (const f of [1, -1]) k.tri("paint #4f6b3a", [o[0] - s[0] * f, o[1] - s[1] * f, o[2]], [o[0] + s[0] * f, o[1] + s[1] * f, o[2]], q); } }
 
 // ---- Buses at the platforms. ----
 /** A coach whose front looks along `turn`, in degrees counterclockwise from east. */
@@ -92,7 +102,7 @@ bus(-15.1, 23, -95, "paint #2f62a8"); bus(-10.4, -1.4, -97, "paint #c9453a"); bu
 const dir = mkdtempSync(join(tmpdir(), "calpe-buses-")), file = join(dir, "station.glb");
 try {
   k.save(file);
-  await addLandmark(folder, file, { id: "calpe-bus-station", building: ID, name: "Estación de Autobuses de Calpe", by: "journeysbyjoke", at: AT, open: true, credit: "OpenStreetMap contributors", license: "ODbL-1.0", source: "https://www.openstreetmap.org/copyright", notes: "Drawn in code by site/scripts/art/calpe-buses.mjs. The roofs, curbs, ticket office and ramp stand where Spain's official aerial photo (PNOA, CC BY 4.0, scne.es) shows them, and the roofs' height comes from their shadows. The posts, doors, stairs, lamps, benches and buses are estimates." }, console.log);
+  await addLandmark(folder, file, { id: "calpe-bus-station", building: ID, name: "Estación de Autobuses de Calpe", by: "journeysbyjoke", at: AT, open: true, credit: "OpenStreetMap contributors", license: "ODbL-1.0", source: "https://www.openstreetmap.org/copyright", notes: "Drawn in code by site/scripts/art/calpe-buses.mjs. The roofs, curbs, ticket office and ramp stand where Spain's official aerial photo (PNOA, CC BY 4.0, scne.es) shows them, and the roofs' height comes from their shadows. The wavy wooden slats, steel posts, white office and wooden ramp follow photos. The size of the waves, the doors, stairs, lamps, benches and buses are estimates." }, console.log);
 } finally { rmSync(dir, { recursive: true }); }
 // People can walk up the ramp. Floors that others made elsewhere stay.
 const path = join(folder, "scene.json"), scene = JSON.parse(readFileSync(path, "utf8")), zero = k.ground(0, 0), [E, S] = k.center, base = (await import("../../../packages/opencities/src/engine/hills.ts")).groundOf(scene.hills)(E, -S);
