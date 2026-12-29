@@ -1,0 +1,62 @@
+// The two buildings beside the boats of Calpe's harbour: the Lonja, where the fish is sold, and the yacht club with its restaurant terrace. calpe-harbour.mjs draws them before the boats.
+// The outlines are from OpenStreetMap, which has no heights for them, so they stood there as office blocks of eight floors. Colors, arches and roofs follow photos, and the heights are estimated from doors and people in them.
+import { shape } from "./tools.mjs";
+import { house, put, town } from "./calpe-kit.mjs";
+
+const { atan2, hypot, max } = Math;
+const WHITE = "paint #f2f1ec", BLUE = "paint #1f5fd0", NAVY = "paint #223a72", SHUTTER = "metal #24457f", CREAM = "paint #ead2a4", TILE = "tile #ae8458", DARK = "tile #8a6442", SAND = "tile #cfa673", BROWN = "tile #a97e50", GLASS = "glass #3d4f5c", RED = "paint #b8393a", INK = "paint #2a3350", AWNING = "cloth #2b4fae", CLOTH = "cloth #f1ece0", WOOD = "wood #6b3f28", DECK = "wood #8f8375", FLOOR = "concrete #c98b5c", PANEL = "glass #1f2a3c", VENT = "metal #6f665c", PLANT = "leaf #4f7a3f", POT = "concrete #e0c3a0", LINE = "paint #dedad0";
+
+/** The Lonja: a low hall with a tiled roof all around, and a higher one with a gable in its middle. `u` runs from the front, which faces the town, toward the end of the mole. */
+function lonja({ ground, flat, spot }) {
+  const [A, B, D, E] = [[936.5, -202], [960, -209.5], [939.5, -274.5], [916, -267]], F = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], R = [(D[0] + E[0]) / 2, (D[1] + E[1]) / 2], turn = atan2(R[1] - F[1], R[0] - F[0]), L = hypot(R[0] - F[0], R[1] - F[1]), W = hypot(B[0] - A[0], B[1] - A[1]) / 2, C = [(F[0] + R[0]) / 2, (F[1] + R[1]) / 2];
+  const s = shape(), h = house(s, F, turn, C), EAVE = 4.3, IN = 6.3, UP = 6.1, NAVE = 7.3, TOP = 9.1, FROM = 5.2, front = h.wall("back", 0), harbor = h.wall("left", W), sea = h.wall("right", W), rear = h.wall("front", L);
+  h.block(WHITE, 0, L, -W, W, -1, EAVE); for (const [w, a, b] of [[front, -W, W], [rear, -W, W], [harbor, -L, 0], [sea, 0, L]]) w.rect(BLUE, a, b, -0.8, 1.3, 0.05);
+  // The low roof around, and the high hall with vents along its sides
+  const e = 0.5, y = EAVE - 0.02, low = (m, d, l) => h.tiles(m, d, ...l);
+  low(TILE, DARK, [[-e, W + e, y], [-e, -W - e, y], [FROM, -IN, UP], [FROM, IN, UP]]); low(TILE, DARK, [[L + e, -W - e, y], [L + e, W + e, y], [L - FROM, IN, UP], [L - FROM, -IN, UP]]); low(TILE, DARK, [[-e, -W - e, y], [L + e, -W - e, y], [L - FROM, -IN, UP], [FROM, -IN, UP]]); low(TILE, DARK, [[L + e, W + e, y], [-e, W + e, y], [FROM, IN, UP], [L - FROM, IN, UP]]);
+  h.block(WHITE, FROM, L - FROM, -IN, IN, EAVE, NAVE); for (const [side, k] of [["left", -1], ["right", 1]]) { const w = h.wall(side, IN); for (let u = FROM + 1.5; u < L - FROM - 3; u += 4.4) w.rect(VENT, ...[k * u, k * (u + 3)].sort((a, b) => a - b), UP + 0.35, NAVE - 0.2, 0.05); }
+  low(TILE, DARK, [[FROM, -IN - 0.3, NAVE], [L - FROM, -IN - 0.3, NAVE], [L - FROM, 0, TOP], [FROM, 0, TOP]]); low(TILE, DARK, [[L - FROM, IN + 0.3, NAVE], [FROM, IN + 0.3, NAVE], [FROM, 0, TOP], [L - FROM, 0, TOP]]);
+  // Solar panels on the slope toward the open sea
+  for (let u = FROM + 7; u < L - FROM - 7; u += 3.2) { const Q = (a, v) => h.P(a, -v, NAVE + 0.22 + (1 - v / (IN + 0.3)) * (TOP - NAVE)); s.quad(PANEL, Q(u, 5.6), Q(u + 3, 5.6), Q(u + 3, 1.2), Q(u, 1.2)); }
+  // Both gables, and on the front one the name
+  for (const [side, off] of [["back", -FROM], ["front", L - FROM]]) { const w = h.wall(side, off), g = [[-IN - 0.5, UP - 0.2], [IN + 0.5, UP - 0.2], [IN + 0.5, NAVE + 0.25], [0, TOP + 0.45], [-IN - 0.5, NAVE + 0.25]]; w.panel(WHITE, g, 0.32); w.panel(WHITE, g.toReversed(), 0); for (const k of [-1, 1]) s.bar(TILE, w.Q(k * (IN + 0.6), NAVE + 0.32, 0.16), w.Q(0, TOP + 0.55, 0.16), 0.42, 0.14); if (side === "back") { w.write(RED, "LONJA", 0.06, NAVE - 0.24, 1.1, 0.35, 0.25); w.write(NAVY, "LONJA", 0, NAVE - 0.18, 1.1, 0.37, 0.23); w.write(NAVY, "COFRADIA DE PESCADORES", 0, UP + 0.22, 0.52, 0.35, 0.12); } }
+  // The front, seen from the town: three blue shutters on the right, and two glass doors with awnings toward the harbor
+  const arch = (w, x, wide, high, inner) => { w.arch(CREAM, x, wide + 0.6, 0, high + 0.3, (wide + 0.6) * 0.36, 0.09); w.arch(inner, x, wide, 0, high, wide * 0.36, 0.12); };
+  for (const x of [1.2, 5.3, 9.6]) { arch(front, x, 2.9, 3, SHUTTER); for (let y = 0.4; y < 2; y += 0.4) front.rect("metal #1d3a6c", x - 1.4, x + 1.4, y, y + 0.05, 0.14); front.rect(LINE, x - 1.4, x + 1.4, 3.48, 3.98, 0.08); }
+  for (const x of [-9.3, -4.2]) { front.arch(GLASS, x, 3.5, 0.05, 3.1, 0.8, 0.1); for (const k of [-1.72, -0.85, 0, 0.85, 1.72]) front.rect(WHITE, x + k - 0.06, x + k + 0.06, 0, 2.5, 0.15); front.rect(WHITE, x - 1.75, x + 1.75, 2.32, 2.46, 0.15); const a = [[x - 2.1, 3.3, 0.1], [x + 2.1, 3.3, 0.1], [x + 2.1, 2.75, 1.15], [x - 2.1, 2.75, 1.15]].map((q) => front.Q(...q)); s.quad(AWNING, a[3], a[2], a[1], a[0]); s.quad(AWNING, ...a); const f = [[x - 2.1, 2.45, 1.15], [x + 2.1, 2.45, 1.15], [x + 2.1, 2.75, 1.15], [x - 2.1, 2.75, 1.15]].map((q) => front.Q(...q)); s.quad(AWNING, ...f); s.quad(AWNING, ...f.toReversed()); }
+  front.rect(NAVY, -8.4, -4.6, 3.5, 3.95, 0.09);
+  // Arches along both sides
+  for (let u = 4.5; u < L - 3; u += 6.1) { arch(harbor, -u, 3.1, 3.1, SHUTTER); arch(sea, u, 3.1, 3.1, SHUTTER); }
+  for (const x of [-11.6, -6.8, 7.5]) { const q = [[x - 1, 0.25], [x + 1, 1.3]].map(([a, d]) => [a, d + 0.6]); front.rect(POT, q[0][0], q[1][0], -0.4, 0.75, 1.5); for (let k = 0; k < 3; k++) s.skin(PLANT, [[0.7, 0.32], [1.15, 0.5], [1.6, 0.18]].map(([y, r]) => Array.from({ length: 6 }, (_, i) => { const a = -(i / 6) * 2 * Math.PI; return front.Q(x - 0.6 + k * 0.6 + r * Math.cos(-a), y, 1 + r * Math.sin(a)); }))); }
+  return [s, { id: "calpe-lonja", name: "Lonja de Pescadores", building: "w23949692", at: spot(C) }];
+}
+
+/** The yacht club: a white arcade along the quay under a tiled roof, and an upper floor set back behind it. `u` runs along the quay from north to south, and the building lies to its left. */
+const CLUB = [[1159.5, -244], [1186.5, -307.5], [1188, -310], [1189.5, -311], [1192, -311], [1193.5, -309.5], [1194, -306.5], [1192, -281.5], [1187, -271], [1180.5, -254], [1171.5, -242.5], [1168.5, -241]];
+function club({ ground, spot }) {
+  const [A, B] = CLUB, turn = atan2(B[1] - A[1], B[0] - A[0]), L = hypot(B[0] - A[0], B[1] - A[1]), C = [1178, -276], base = ground(C), s = shape(), h = house(s, A, turn, C), t = shape(), o = house(t, A, turn, C);
+  const ring = (y) => CLUB.map(([x, n]) => [x - C[0], y, -(n - C[1])]), EAVE = 4, BACK = 4.2, RISE = 5.5, V = 11.2, U0 = 7, U1 = 57, UP = 7.1, quay = h.wall("right", 0);
+  s.skin(WHITE, [ring(-1), ring(4.6)], { cap: false }); s.skin(FLOOR, [ring(4.2), ring(4.21)]);
+  // The tiled roof over the arcade, and its ends
+  h.tiles(SAND, BROWN, [-0.4, -0.7, EAVE], [L + 0.4, -0.7, EAVE], [L + 0.4, BACK, RISE], [-0.4, BACK, RISE]); for (const [u, k] of [[0, 1], [L, -1]]) { const q = [[u, 0, EAVE - 0.3], [u, BACK, EAVE - 0.3], [u, BACK, RISE - 0.1], [u, 0, EAVE]].map((p) => h.P(...p)); s.quad(WHITE, ...(k > 0 ? q.toReversed() : q)); } h.block(WHITE, 0, L, BACK - 0.2, BACK, 4, RISE);
+  // The upper floor: windows toward the harbor, a white parapet band, and a roof with four slopes
+  h.block(WHITE, U0, U1, BACK, V, 4.2, UP); const upper = h.wall("right", -BACK); for (let u = U0 + 1.4; u < U1 - 3; u += 3.6) { upper.rect(WOOD, u, u + 2.6, RISE + 0.15, UP - 0.4, 0.05); upper.rect(GLASS, u + 0.12, u + 1.24, RISE + 0.22, UP - 0.48, 0.07); upper.rect(GLASS, u + 1.36, u + 2.48, RISE + 0.22, UP - 0.48, 0.07); }
+  const rear = h.wall("left", V); for (let u = U0 + 1.6; u < U1 - 2; u += 3.6) rear.rect(GLASS, -u - 1.5, -u, 5.4, 6.5, 0.05);
+  const m = (BACK + V) / 2, e = 0.6, T = UP + 1.6, d = m - BACK; h.tiles(SAND, BROWN, [U0 - e, BACK - e, UP], [U1 + e, BACK - e, UP], [U1 - d, m, T], [U0 + d, m, T]); h.tiles(SAND, BROWN, [U1 + e, V + e, UP], [U0 - e, V + e, UP], [U0 + d, m, T], [U1 - d, m, T]); h.tiles(SAND, BROWN, [U1 + e, BACK - e, UP], [U1 + e, V + e, UP], [U1 - d, m, T], [U1 - d, m, T]); h.tiles(SAND, BROWN, [U0 - e, V + e, UP], [U0 - e, BACK - e, UP], [U0 + d, m, T], [U0 + d, m, T]);
+  // Arches with dark wooden doors behind them
+  const n = 16, step = L / n; for (let i = 0; i < n; i++) { const x = (i + 0.5) * step; quay.arch(LINE, x, 3.55, -0.3, 3.3, 1.15, 0.03); quay.arch(WOOD, x, 3.3, -0.3, 3.15, 1.05, 0.06); for (const k of [-1.1, 0, 1.1]) quay.rect(GLASS, x + k - 0.42, x + k + 0.42, 0.35, 2, 0.08); }
+  // The land side: doors and windows on the straight parts
+  CLUB.slice(6, 10).forEach((p, i) => { const q = CLUB[7 + i], long = hypot(q[0] - p[0], q[1] - p[1]), w = house(s, p, atan2(q[1] - p[1], q[0] - p[0]), C).wall("right", 0); for (let x = 2; x < long - 2.6; x += 4) { w.rect(WOOD, x, x + 1.7, 0.9, 2.7, 0.05); w.rect(GLASS, x + 0.12, x + 1.58, 1.02, 2.58, 0.07); } });
+  // Outside: the terrace under white awnings, and the wooden quay. People walk here.
+  const high = (u, v) => { const e = [Math.cos(turn), Math.sin(turn)]; return ground([A[0] + e[0] * u - e[1] * v, A[1] + e[1] * u + e[0] * v]) - base; }, strip = (m, v0, v1, lift) => { for (let i = 0; i < 23; i++) { const [a, b] = [(L * i) / 23, (L * (i + 1)) / 23], y = [a, b].map((u) => max(high(u, v0), high(u, v1), high(u, (v0 + v1) / 2)) + lift); t.quad(m, o.P(a, v0, y[0]), o.P(b, v0, y[1]), o.P(b, v1, y[1]), o.P(a, v1, y[0])); t.quad(m, o.P(a, v0, y[0] - 0.6), o.P(b, v0, y[1] - 0.6), o.P(b, v0, y[1]), o.P(a, v0, y[0])); } };
+  strip(DECK, -6.3, -3.3, 0.3); strip(FLOOR, -3.3, 0, 0.34);
+  for (let i = 0; i < n; i++) { const a = i * step + 0.12, b = (i + 1) * step - 0.12, q = [[a, -2.3, 2.75], [b, -2.3, 2.75], [b, -0.05, 3.6], [a, -0.05, 3.6]].map((p) => o.P(...p)); t.quad(CLOTH, ...q); t.quad(CLOTH, ...q.toReversed()); const f = [[a, -2.3, 2.45], [b, -2.3, 2.45], [b, -2.3, 2.75], [a, -2.3, 2.75]].map((p) => o.P(...p)); t.quad(CLOTH, ...f); t.quad(CLOTH, ...f.toReversed()); }
+  for (let u = 1.6, i = 0; u < L - 1.5; u += 2.15, i++) for (const v of i % 5 === 4 ? [] : [-1.15, -2.65]) { const y = max(high(u, -3.3), high(u, -1.65), high(u, 0)) + 0.34; o.block(LINE, u - 0.38, u + 0.38, v - 0.38, v + 0.38, y + 0.7, y + 0.74); o.block(INK, u - 0.05, u + 0.05, v - 0.05, v + 0.05, y, y + 0.7); for (const k of [-1, 1]) { const c = u + k * 0.68; o.block(LINE, c - 0.21, c + 0.21, v - 0.21, v + 0.21, y + 0.4, y + 0.45); o.block(LINE, ...[c + k * 0.19, c + k * 0.24].sort((a, b) => a - b), v - 0.21, v + 0.21, y + 0.45, y + 0.85); for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) o.bar(LINE, [c + p * 0.18, v + q * 0.18, y], [c + p * 0.18, v + q * 0.18, y + 0.4], 0.04); } }
+  for (let u = 3; u < L; u += 9.5) { const y = max(high(u, -6.3), high(u, -4.8), high(u, -3.3)) + 0.3; o.block(INK, u - 0.12, u + 0.12, -6.2, -5.96, y, y + 0.32); o.block(INK, u - 0.24, u + 0.24, -6.2, -5.96, y + 0.3, y + 0.4); }
+  return [[s, { id: "calpe-yacht-club", name: "Real Club Náutico de Calpe", building: "w141309218", at: spot(C) }], [t, { id: "calpe-yacht-club-terrace", name: "Real Club Náutico de Calpe", building: "w141309218", at: spot(C), partly: true, open: true }]];
+}
+
+export async function addBuildings(folder, by) {
+  const place = town(folder), notes = "Drawn in code by site/scripts/art/calpe-harbour-buildings.mjs. The outline is from OpenStreetMap. Colors, arches, awnings and roofs follow photos, and all heights are estimated from the doors and people in them. The sides that no photo shows are typical ones.";
+  for (const [drawing, o] of [lonja(place), ...club(place)]) await put(folder, drawing, { by, notes, ...o });
+}
