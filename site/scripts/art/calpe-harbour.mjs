@@ -1,4 +1,4 @@
-// Calpe's harbour: the Lonja and the yacht club (calpe-harbour-buildings.mjs), and the boats: four long jetties of the Real Club Náutico, the short ones beside them, and the fishing fleet at the quay of the Lonja.
+// Calpe's harbour: the Lonja, the yacht club and the dive center (calpe-harbour-buildings.mjs), and the boats: four long jetties of the Real Club Náutico, the short ones beside them, and the fishing fleet at the quay of the Lonja.
 // Run with: node site/scripts/art/calpe-harbour.mjs places/es/calpe GITHUB_USERNAME. It only adds its own models, so it can run again after every rebuild of the place.
 // The jetties' lines are from OpenStreetMap. The boats are typical ones, not particular boats: their number follows the 264 moorings on https://calpe.es/en/discover-calpe/real-club-nautico-calpe, and their sizes, looks and places are estimates.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
