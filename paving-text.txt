@@ -1,0 +1,37 @@
+## What this adds
+
+**Paved squares follow their slope, so the ground no longer shows through.** A square was drawn as a few large flat triangles between its corners. Where the ground rises between them, it hid the paving. In Rouen, live since December 29, that is about a quarter of the paved squares' area, for example in the Place du Vieux-Marché. Calpe (#1198), which I am adding, has the same fault.
+
+- `engine/explore/drape.ts` cuts such a square into small pieces, about 2 m in size. Edges are cut by their length alone, so neighboring pieces always meet.
+- **Only Rouen changes.** It is the only live city with paved squares in `street.json`. A level square stays as it was.
+- **It costs little:** at most about 28,000 triangles within 250 m in Rouen, and about 50 ms for all 37 squares together. It runs only when someone roams.
+- **It repairs something that people see now,** so it is maintenance rather than one of the five KPIs.
+
+## Picture
+
+![Rouen before and after](https://raw.githubusercontent.com/journeysbyjoke/opencities/pr-pictures/rouen-before-after.jpg)
+
+The patch left in the second row isn't paved on the map.
+
+## Sources
+
+None needed. No place changes.
+
+## Checks
+
+- [x] My branch has the newest `main`, and `npm run check`, `npm run neighbors` and `npm test` pass. I changed no limit or check to get there
+- [ ] I looked at it on the running site. I compared pictures from the viewer at street level instead, before and after, as above
+- [x] Nothing was copied or traced from Google, Apple, Bing, Yelp or Tripadvisor
+
+Speed:
+
+| Rouen, two runs | opens ms | longest freeze ms | shapes MB | page MB | data to open MB |
+| --- | --- | --- | --- | --- | --- |
+| Before | 2082, 1934 | 188, 220 | 128 | 105 | 4.2 |
+| After | 1640, 1739 | 167, 151 | 127, 128 | 105 | 4.2 |
+
+Intel Core Ultra 7 356H, Windows, Chrome 158, Intel Graphics, D3D11 (`--use-angle=d3d11`, because `speed.mjs` asks for Metal). The fix runs only when someone roams, so the difference is chance. Opening is no slower. The speed on foot wasn't measured on a graphics chip. The data is over the limit before and after, probably because this computer counts it uncompressed: Paris shows 4.05 MB there.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01CpanG2KehxdbYY7hpujiQh

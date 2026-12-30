@@ -1,0 +1,65 @@
+## What this adds
+
+Calpe, Valencian Community: 5,967 buildings, 5,547 with a height from their floors, 7 recorded and 413 estimated. Closes #1198.
+
+- **The Peñón de Ifach** has a height every 10 m from Spain's laser scan, its trail and its tunnel.
+- **Drawn by hand or by a script in `site/scripts/art/calpe-*.mjs`:** the other four landmarks, the old town's steps, wall and tower, the harbor, the station, the bus station, the hotels, Plaza Central, and 123 towers along the beaches from one table.
+- **The dry river** has no water, as in real life.
+
+**Outside `places/`**, only for Calpe, and every live city stays as it is:
+
+- `builder/cities/es-calpe.mjs`, and `calpe` in `PHOTOS` in `builder/ground.mjs` for Spain's aerial photo.
+- `surfaces` names the stone of walking streets that the map leaves out, and `clearWalls` keeps trees off the brink of a cliff. Both do nothing unless a city's file asks for them, and both have a test.
+- `builder/street.mjs` asks for every walking street instead of only those with a surface. The rest are still dropped afterwards.
+
+**Please look at:**
+
+- **Recent buildings.** La Muralla Roja is 88 plain blocks on purpose, and the sculpture "Cosmos 62" is left out. The bus station, the Lonja, the yacht club and the dive center are schematic, but I don't know their architects. I can make them plainer.
+- **The church's mosaic** is only a few fields of color, not a copy.
+- **Carrer Puchalt's steps** are red and yellow because they are painted that way in real life.
+- **Sloping squares.** The ground shows through some paving in the old town. Rouen has the same fault, and my small pull request "Paved squares follow their slope" repairs both. Neither has to wait for the other.
+
+## Picture
+
+![The opening view](https://raw.githubusercontent.com/journeysbyjoke/opencities/pr-pictures/calpe-opening.jpg)
+![Four landmarks](https://raw.githubusercontent.com/journeysbyjoke/opencities/pr-pictures/calpe-landmarks.jpg)
+
+## Five landmarks
+
+1. Peñón de Ifach
+2. La Muralla Roja
+3. Baños de la Reina
+4. Nuestra Señora de las Nieves
+5. Las Salinas
+
+## Heights and sources
+
+No heights are given as facts. They come from floors on OpenStreetMap or from shadows and photos, and each file says which. `places/es/calpe/SOURCES.md` lists every source: OpenStreetMap, Spain's PNOA photo and laser scan (CC BY 4.0), the town's own pages, openly licensed photos on Wikimedia Commons, and photos by @journeysbyjoke.
+
+## Load speed
+
+| Place, run | opens ms | longest freeze ms | shapes MB | page MB | data to open MB |
+| --- | --- | --- | --- | --- | --- |
+| Calpe | 2229, 2491, 1811, 2209 | 771, 164, 173, 171 | 60 | 55 to 66 | 3.36 |
+| Paris | 1715, 1674 | 186, 178 | 232 | 104 | 4.05 |
+| London | 2699, 2189 | 167, 168 | 203 | 117 | 6.28 |
+
+Intel Core Ultra 7 356H, Windows, Chrome 158, Intel Graphics, D3D11. `speed.mjs` asks for Metal, so I ran it with `--use-angle=d3d11` instead. Measured on `a667f9f58`. Since then the branch only got the newest `main` and one line about sources.
+
+- **Calpe is over 2 s in three of four runs,** and the first had a long freeze. London is over in both, Paris in neither. `BUILDING.md` says that Windows is slower for every place, but a run on a Mac would tell more.
+- **The data looks uncompressed.** Calpe's first files are 3.35 MB as they are and 0.76 MB with gzip, and the same test on Linux measured 0.77 MB. Paris is over the limit here too.
+
+## What I learned
+
+It is in `places/es/calpe/LESSONS.md`. The most useful one: shadows in an official aerial photo give the height of a building that no page mentions.
+
+## Checks
+
+- [x] My branch has the newest `main`, and `npm run check`, `npm run neighbors` and `npm test` pass. I changed no limit or check
+- [x] I measured the speed on a computer with a graphics chip. Not every number is within the limits, see above
+- [x] I took the whole tour on the running site and got the badge
+- [x] Nothing was copied or traced from Google, Apple, Bing, Yelp or Tripadvisor
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01CpanG2KehxdbYY7hpujiQh
