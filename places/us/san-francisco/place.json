@@ -72,6 +72,9 @@
     {"id":"w28824850","name":"Coit Tower","names":{"zh":"科伊特塔","es":"Coit Tower","fr":"Coit Tower","ja":"コイトタワー","de":"Coit Tower","pt":"Coit Tower","it":"Coit Tower","ko":"코이트 타워","pl":"Coit Tower","fi":"Coit Tower","ar":"برج ليليان كويت"}},
     {"id":"w288371295","name":"Palace of Fine Arts","names":{"zh":"旧金山艺术宫","es":"Palacio de Bellas Artes","fr":"Palace of Fine Arts","de":"Palace of Fine Arts","it":"Palace of Fine Arts","ru":"Дворец изящных искусств","he":"היכל האמנויות היפות","ar":"قصر_الفنون_الجميلة_(سان_فرانسيسكو)"}}
   ],
+  "tunnels": [
+    {"from":[37.79257,-122.469615,65.67],"to":[37.79615,-122.469546,74.33],"levels":[0],"width":17,"approach":5}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

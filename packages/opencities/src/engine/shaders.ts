@@ -1315,6 +1315,8 @@ export const treeShadowVertex = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
+    // On a bank the shadow's flat piece can reach out over a road in a cutting. Nobody sees a shadow from below, so it is left out there instead of hanging in the sky.
+    if (dot(mat3(modelViewMatrix) * vec3(-aGround.y, 1.0, -aGround.z), mv.xyz) > 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;
 
