@@ -17,6 +17,7 @@ import { pack, packRows } from "../../packages/opencities/src/engine/pack.ts";
 import { zeroOf } from "../../packages/opencities/src/engine/sea.mjs";
 import { cut } from "../../packages/opencities/src/engine/squares.ts";
 import { lookOf } from "../../packages/opencities/src/engine/styles.ts";
+import { housesOf } from "../../packages/opencities/src/houses.mjs";
 import { withLook } from "../../packages/opencities/src/look.mjs";
 import { STREAMED } from "../../packages/opencities/src/streamed.mjs";
 import { sizeOf } from "../../packages/opencities/src/weight.mjs";
@@ -69,7 +70,7 @@ export async function makePlace({ id, folder, near, spans, touches, preview, sha
   // The map in squares, so the first view opens before the rest arrives.
   const stream = preview || STREAMED.has(place.id);
   const drawn = applyEdits(data, edits, place.center);
-  const { base, spots, rows, details } = cut(drawn, place.center, tilesOf(lookOf(place)), (id) => howKnown(id, facts, edits), stream);
+  const { base, spots, rows, details } = cut(drawn, place.center, tilesOf(lookOf(place)), (id) => howKnown(id, facts, edits), stream, housesOf(folder, place));
   // The smallest pieces of detailed houses wait until the first view is up.
   const later = [];
   if (!stream) for (const [key, own] of rows) {
@@ -109,5 +110,5 @@ export async function makePlace({ id, folder, near, spans, touches, preview, sha
   // The building panel downloads one small piece of what is known, and never the whole file.
   piecesOf(folder).forEach((p, i) => files.set(`about/${i}.json`, JSON.stringify(p)));
   // The viewer draws as many neighbors as fit into its memory limit, so it has to know their sizes before it loads them.
-  return { files, facts: { landmarks, spots: spots.length, ...(touches && { size: await sizeOf(drawn, place.center, lookOf(place), stream) }) } };
+  return { files, facts: { landmarks, spots: spots.length, ...(touches && { size: await sizeOf(drawn, place.center, lookOf(place), stream, housesOf(folder, place)) }) } };
 }

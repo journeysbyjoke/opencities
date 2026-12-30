@@ -3,6 +3,7 @@ import { test } from "node:test";
 import * as THREE from "three";
 import { cornersOf } from "../src/engine/corners.ts";
 import { groundOf } from "../src/engine/hills.ts";
+import { partGeometry } from "../src/engine/parts.ts";
 import { furnishRoofs, holds, plantOf } from "../src/engine/rooftops.ts";
 import { lookOf } from "../src/engine/styles.ts";
 
@@ -41,4 +42,25 @@ test("large roofs keep their lift housing and air handlers inside the edge", () 
   for (const [x, y] of boxes) assert.ok(holds(ring, x, y));
   assert.equal(plantOf(7, ring, 2400, 30, false).boxes.length, 1);
   assert.equal(plantOf(7, ring, 200, 30).boxes.length, 0);
+});
+
+test("a sloped roof without a recorded color gets the local tiles, never the paint of flat roofs", () => {
+  const box = [0, 0, 40, 0, 40, 30, 0, 30];
+  const tiles = look.tiles.map((c) => new THREE.Color(c).toArray().map((v) => v.toFixed(3)).join());
+  const paints = (roof, wall, color, style, high = 12, group = 7) => {
+    const { aPaint, normal } = partGeometry([[high, 0, roof, 4, 0, 0, wall, color, group, "w1", ...box]], () => 0, ground, style).attributes, out = new Set();
+    for (let i = 0; i < aPaint.count; i++) if (normal.getY(i) > 0.2) out.add([aPaint.getX(i), aPaint.getY(i), aPaint.getZ(i)].map((v) => v.toFixed(3)).join());
+    return [...out];
+  };
+  const [own, ...more] = paints(3, "", "", look);
+  assert.ok(tiles.includes(own) && !more.length);
+  // Low houses differ, but temples and towers all get the plainest.
+  const many = (high) => new Set(Array.from({ length: 40 }, (_, i) => paints(1, "", "", look, high, i + 1)[0]));
+  assert.equal(many(20).size, tiles.length);
+  assert.deepEqual([...many(60)], [tiles[0]]);
+  // A flat roof takes the paint in the shader, and so do places without roofs of their own.
+  assert.deepEqual(paints(0, "", "", look), ["-1.000,-1.000,-1.000"]);
+  assert.deepEqual(paints(3, "", "", lookOf({ id: "us/boston", style: "city" })), ["-1.000,-1.000,-1.000"]);
+  // A recorded color always wins.
+  assert.ok(!tiles.includes(paints(3, "", "#ff0000", look)[0]));
 });

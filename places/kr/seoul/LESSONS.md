@@ -11,7 +11,8 @@ their drawings change. For just the five throne halls, run
 Run `node --experimental-strip-types site/scripts/art/seoul-palace.mjs`
 after rebuilding to correct the automatic tower heights on the old palace,
 shrine and school grounds, and to give each wing of a court its own roof.
-A second run changes nothing. `node --experimental-strip-types site/scripts/art/seoul-metro.mjs`
+A second run changes nothing. It also colors every bare roof on those grounds,
+or the city's green roof paint would cover the palace galleries. `node --experimental-strip-types site/scripts/art/seoul-metro.mjs`
 regenerates the station entrances from `.cache/Seoul.osm.pbf`.
 Run `node --experimental-strip-types` with `site/scripts/art/seoul-plain.mjs` to
 regenerate Orakai and Nakwon, and with `seoul-sejong.mjs`, `seoul-jongno.mjs` or

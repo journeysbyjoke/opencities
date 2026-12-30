@@ -292,6 +292,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const landmarks = new Map<number, Standing["solid"]>(), hidden = new Set<number>();
   let roofRevision=-2;
   let pendingRoof:ReturnType<typeof dressRoofs>|undefined;
+  let fronts: ReturnType<typeof import("./house-fronts.ts").frontsOf> | undefined, dressmaker: Promise<void> | undefined;
   let dressing:THREE.Mesh|undefined, lastX=Infinity,lastZ=Infinity, lastWalking=false;
   let closed = false, rails: Awaited<ReturnType<typeof buildRails>> | null = null;
   const ground = groundOf(data.hills), decks = data.decks ?? [];
@@ -819,6 +820,15 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     clear: look.clear,
     /** The main streets in one piece each, as traffic follows them, and then all other streets. */
     district,
+
+    /** Draws the fronts of the houses near the camera that have a local style, such as the steps of a brownstone. A map without them never loads the code. True while there is more to do. */
+    face(squares: { box: Spot["box"]; rows: Rows }[], x: number, z: number, distance: number, made: number, walking: boolean) {
+      if (closed || !squares.length) return false;
+      if (distance > 800) { fronts?.clear(); return false; }
+      if (distance > 680) return false;
+      if (!fronts && !dressmaker) dressmaker = import("./house-fronts.ts").then(({ frontsOf }) => { fronts = frontsOf(scene, ground, () => paintFor({ PAINT: 1 }), detail.small); nudge(); }, () => {});
+      return fronts?.near(squares, x, z, made, walking) ?? false;
+    },
 
     dress(roofTiles:{box:Spot["box"],rows:Rows}[],x:number,z:number,distance:number,revision:number,walking:boolean){
       if(closed)return

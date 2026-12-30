@@ -144,7 +144,9 @@ function partWriter(parts: Part[], known: (id: string | 0) => number, ground: Gr
     // Floors are counted up to the gutter, because no window fits where a roof cuts through it.
     const pitch = roof === ROOF.point || roof === ROOF.gable || roof === ROOF.slope, seed = (group * 7.31) % 97, drawn = [seed, kind, facade, single ? top + (top > 5.8 ? 1.2 : 0.3) : pitch && rise <= 12 ? Math.max(eaves, 2) : top];
     const bay = bayOf(facade, kind, tops.get(group)!, seed, style?.front);
-    const wallPaint = rgb(wallColor), roofPaint = roofColor ? rgb(roofColor) : roof ? wallPaint : rgb("");
+    const wallPaint = rgb(wallColor), local = pitch && !wallColor && style?.pitched !== undefined ? style.tiles : undefined;
+    // Where flat roofs have a paint of their own, such as Seoul's green, a sloped one without a recorded color gets the local tiles instead. Only an ordinary low house gets any of them. A temple or a tower gets the first, the plainest.
+    const roofPaint = roofColor ? rgb(roofColor) : local ? rgb(local[tops.get(group)! <= 13 ? Math.floor(rollOf(group, 8) * local.length) : 0]) : roof ? wallPaint : rgb("");
     const put = ([x, y, up]: Spot, n: number[], u: number, v: number, color: number[], back?: number, about = drawn) => all.put(x, up + foot, -y, n[0], n[1], n[2], u, v, about, color, back);
     const c = ring.reduce((m, p) => m.add(p), new THREE.Vector2()).divideScalar(ring.length);
 

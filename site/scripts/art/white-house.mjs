@@ -9,11 +9,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { addLandmark, addToScene, saveModel } from "../../../packages/opencities/src/builder/landmark.mjs";
 import { gon, kit } from "./temple-kit.mjs";
+import { DRIVE, northDrive, WIDE } from "./white-house-drive.mjs";
 
 const out = process.argv[2]; if (!out) throw new Error("Say where to save the models: OUT_FOLDER");
 mkdirSync(out, { recursive: true });
 const { PI, cos, sin, hypot, floor, min, max, sqrt } = Math, TAU = 2 * PI;
-const WALL = "flood #f3f1eb", TRIM = "flood #f8f6f1", ROOF = "lead #a3a8aa", DECK = "concrete #c9c6bf", GLASS = "glass #3a464e", FRAME = "paint #f4f2ec", IRON = "metal #2d3133", DRIVE = "concrete #8f8b83", GRASS = "lawn #3f4c33", STEP = "stone #d9d5cc", LAMP = "lamp #ffe9c4";
+const WALL = "flood #f3f1eb", TRIM = "flood #f8f6f1", ROOF = "lead #a3a8aa", DECK = "concrete #c9c6bf", GLASS = "glass #3a464e", FRAME = "paint #f4f2ec", IRON = "metal #2d3133", GRASS = "lawn #476530", STEP = "stone #d9d5cc", LAMP = "lamp #ffe9c4";
 const rad = (d) => (d * PI) / 180, ringOf = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
 /** What the two models share, on top of the kit. */
@@ -141,8 +142,11 @@ function residence(far = false) {
     h.rail(Array.from({ length: 10 }, (_, i) => [...P2(r1 - 0.06, 270 + q * (a0 + ((a1 - a0) * i) / 9)), SOUTH + ((STATE - SOUTH) * (i + 0.6)) / 9.6]), 0.95, 0.3); }
 
   // The land up to the north door, with the drive that curves through the portico. On the east it stops at the visitor screening building.
-  k.fill((x, y) => (land(x, y) > SOUTH + 0.04 && !(Math.abs(x) < W - 1 && y < D - 1) ? GRASS : null), ringOf(-52, 52, -8, 52), 0, 2);
-  const curve = Array.from({ length: 36 }, (_, i) => { const x = -46 + i * 2.3; return [x, 21.4 + 22 * (x / 46) ** 2]; }); k.path(DRIVE, curve, 6.4, 0.06, { curb: "stone #c4c0b7", curbHigh: 0.05 });
+  // Under the drive the grass lies lower, so none of it pokes through the paving.
+  const fromDrive = (x, y) => min(...northDrive.slice(1).map(([bx, by], i) => { const [ax, ay] = northDrive[i], dx = bx - ax, dy = by - ay, t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return hypot(ax + dx * t - x, ay + dy * t - y); }));
+  const turf = (x, y) => k.on(x, y, -0.15 * max(0, min(1, WIDE / 2 + 0.1 - fromDrive(x, y))));
+  for (let x = -52; x < 52; x += 2) for (let y = -8; y < 52; y += 2) if (land(x + 1, y + 1) > SOUTH + 0.04 && !(Math.abs(x + 1) < W - 1 && y + 1 < D - 1)) k.quad(GRASS, turf(x, y), turf(x + 2, y), turf(x + 2, y + 2), turf(x, y + 2));
+  k.path(DRIVE, northDrive, WIDE, 0.06, { curb: "stone #c4c0b7", curbHigh: 0.05 });
   eastWing(h);
   return h.save(far ? "white-house-far" : "white-house", SOUTH);
 }
@@ -220,7 +224,7 @@ const spot = ([east, north]) => [at[0] + north / 111320, at[1] + east / (111320 
 /** The ways under the north portico: the drive from both sides, and the steps up to the door. */
 const gates = [[[-9.6, 23], [-5.2, 23], 3.2], [[5.2, 23], [9.6, 23], 3.2], [[0, 24.7], [0, 13.4], 11.3]].map(([a, b, width]) => ({ width, height: 9, ends: [spot(a), spot(b)] }));
 /** Where people walk under that roof and along the drive: how wide, then spots with their height over the south lawn. */
-const drive = Array.from({ length: 36 }, (_, i) => { const x = -46 + i * 2.3, y = 21.4 + 22 * (x / 46) ** 2; return [x, y, land(x, y) - SOUTH + 0.06]; });
+const drive = northDrive.map(([x, y]) => [x, y, land(x, y) - SOUTH + 0.06]);
 const floors = [[4.8, drive], [4.6, [[-9, 22.6, 2.86], [9, 22.6, 2.86]]], [11.7, [[0, 19.6, 2.86], [0, 16.3, 4.48], [0, 13.6, 4.48]]]];
 if (process.argv.includes("--place")) {
   const folder = "places/us/washington", scan = "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/USGS_LPC_MD_VA_Sandy_NCR_2014_LAS_2015/ept.json", keep = readFileSync(join(folder, "facts.json")), say = console.log;

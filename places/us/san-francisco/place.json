@@ -105,6 +105,12 @@
       "license": "Open Data Commons Public Domain Dedication and License",
       "url": "https://data.sf.gov/d/tkzw-k3nq",
       "used": "Species of street trees"
+    },
+    {
+      "name": "3D drawing of the Painted Ladies, from the USGS 3D Elevation Program, OpenStreetMap and photos on Wikimedia Commons",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/painted-ladies.mjs",
+      "used": "Shape of Painted Ladies"
     }
   ]
 }
