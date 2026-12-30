@@ -1478,10 +1478,10 @@ const wet = /* glsl */ `
 `;
 
 export const streetVertex = /* glsl */ `
-  attribute float aAlong; attribute vec3 aRoad; attribute vec3 aLie; attribute vec3 aWay;
-  varying vec4 vRoad; varying vec3 vPos; varying float vDist; varying vec3 vLie; varying vec3 vWay;
+  attribute float aAlong; attribute vec3 aRoad; attribute vec3 aLie; attribute vec3 aWay; attribute vec3 aMark;
+  varying vec4 vRoad; varying vec3 vPos; varying float vDist; varying vec3 vLie; varying vec3 vWay; varying vec3 vMark;
   void main() {
-    vRoad = vec4(aRoad.x/512.0, aRoad.z/128.0, aRoad.y/512.0, aAlong); vLie = aLie; vWay = aWay; vPos = (modelMatrix * vec4(position, 1.0)).xyz;
+    vRoad = vec4(aRoad.x/512.0, aRoad.z/128.0, aRoad.y/512.0, aAlong); vLie = aLie; vWay = aWay; vMark = aMark; vPos = (modelMatrix * vec4(position, 1.0)).xyz;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
@@ -1493,12 +1493,17 @@ export const streetFragment = /* glsl */ `
   ${photo}
   ${sunlight}
   uniform float uWalk; uniform float uStorm; uniform vec2 uSett; uniform vec3 uSettDark; uniform vec3 uSettLight;
+  // How this place paints its streets, from road-marks.ts. The first of two is at traffic lights, or on two-lane streets.
+  uniform vec3 uBars[2]; uniform vec3 uEdges[2]; uniform vec4 uCentre[2]; uniform vec2 uLane; uniform float uLeft; uniform vec3 uGold;
+  varying vec3 vMark;
   varying vec4 vRoad; varying vec3 vPos; varying float vDist;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
   ${wet}
   // 1 between a and b, with edges one pixel soft.
   float within(float x, float a, float b) { float w = max(fwidth(x), 0.001); return smoothstep(a - w, a + w, x) * (1.0 - smoothstep(b - w, b + w, x)); }
+  // 1 on the painted part of a line, whose marks and gaps are in meters. Without a gap the line goes on.
+  float dashes(float at, vec2 mark) { float w = max(fwidth(at), 0.001), x = mod(at, mark.x + mark.y); return mark.y > 0.0 ? smoothstep(-w, w, x) * (1.0 - smoothstep(mark.x - w, mark.x + w, x)) : 1.0; }
   float stroke(vec2 p, vec2 a, vec2 b) {
     vec2 d = b - a;
     return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0));
@@ -1534,9 +1539,8 @@ export const streetFragment = /* glsl */ `
     #ifdef PITS
     cutPits(vPos.xz);
     #endif
-    float across = vRoad.x, free = vRoad.y, half_ = vRoad.z, along = vRoad.w, off = abs(across), close = 1.0 - smoothstep(25.0, 90.0, vDist);
-    // Differentiate before wrapping so a stripe boundary cannot widen into a seam.
-    float stripeAA = clamp(fwidth(across / 1.3), .001, .249);
+    // A street 6 or 8 m wide sits right on a limit below, so its paint would flicker without the centimeter.
+    float across = vRoad.x, free = vRoad.y, half_ = vRoad.z + 0.01, along = vRoad.w, off = abs(across), close = 1.0 - smoothstep(25.0, 90.0, vDist);
     float grain = (soft(vPos.xz * 9.0) - 0.5) * close + (soft(vPos.xz * 0.35) - 0.5) * 0.9;
     vec3 c;
     // Where a place says which of its streets have small setts, every stone lies in rows across its street.
@@ -1586,14 +1590,34 @@ export const streetFragment = /* glsl */ `
       float slot = within(fract(along*11.0),0.1,0.69);
       c *= 1.0-drain*(.16+.45*slot)*step(6.0,free);
       float worn = 0.72 + 0.28 * soft(vPos.xz * 3.0), line = 0.0;
-      // Dashes between lanes, which stop before a crossing.
-      if (half_ >= 4.0) line = max(line, within(off, -1.0, 0.07) * within(fract(along / 9.0), 0.0, 0.34) * step(7.0, free));
-      if (half_ >= ${FOUR_LANES / 2}) line = max(line, within(abs(off - half_ * 0.5), -1.0, 0.07) * within(fract(along / 9.0), 0.0, 0.34) * step(7.0, free));
+      float gold = 0.0, open = step(7.0, free);
+      bool lit = vMark.x > 1.5, oneWay = vMark.z > 0.5, wide = half_ >= ${FOUR_LANES / 2};
+      // The middle of a two-way street keeps the two directions apart. On a one-way street it is only another lane.
+      if (half_ >= 4.0) {
+        vec4 middle = wide ? uCentre[1] : uCentre[0];
+        if (oneWay) line = max(line, within(off, -1.0, 0.07) * dashes(along, uLane) * open);
+        else {
+          float kept = (middle.y > 1.5 ? within(off, 0.09, 0.21) : within(off, -1.0, 0.07)) * dashes(along, middle.zw) * open;
+          if (middle.x > 0.5) gold = kept; else line = max(line, kept);
+        }
+      }
+      if (wide) line = max(line, within(abs(off - half_ * 0.5), -1.0, 0.07) * dashes(along, uLane) * open);
       if (half_ >= 3.0) {
-        line = max(line, within(free, 1.0, 4.0) * (1.0-smoothstep(.25-stripeAA,.25+stripeAA,abs(fract(across / 1.3)-.5))) * step(off, half_ - 0.5));
-        line = max(line, within(free, 5.2, 5.6) * step(off, half_ - 0.4));
+        vec3 bars = lit ? uBars[0] : uBars[1]; vec3 edges = lit ? uEdges[0] : uEdges[1];
+        float painted = 0.0;
+        if (bars.x > 0.0) {
+          float every = bars.x + bars.y, at = across / every, soft_ = clamp(fwidth(at), 0.001, 0.249), share = 0.5 * bars.x / every;
+          painted = within(free, 1.0, 4.0) * (1.0 - smoothstep(share - soft_, share + soft_, abs(fract(at) - 0.5)));
+        }
+        if (edges.x > 0.0) painted = max(painted, max(within(free, 1.0, 1.0 + edges.x), within(free, 4.0 - edges.x, 4.0)) * dashes(across, edges.yz));
+        painted *= step(off, half_ - 0.5);
+        if (bars.z > 0.5) gold = max(gold, painted); else line = max(line, painted);
+        // Traffic stops only on the side that comes to the crossing: at lights, or where a smaller street meets a larger one.
+        float comes = oneWay ? step(0.0, vMark.y) : step(0.0, across * vMark.y * uLeft);
+        line = max(line, within(free, 5.2, 5.6) * step(off, half_ - 0.4) * step(0.5, vMark.x) * comes);
       }
       c = mix(c, vec3(0.80, 0.80, 0.77), line * worn);
+      c = mix(c, uGold, gold * worn);
     }
     c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * (uWalk > 0.5 ? 0.85 : 0.55));
     float rain = uStorm * (1.0 - uSnow);
